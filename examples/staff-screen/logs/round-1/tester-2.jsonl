@@ -1,0 +1,24 @@
+{"time": "2026-11-27T15:12:23.200Z", "type": "start"}
+{"time": "2026-11-27T15:12:23.200Z", "type": "api", "method": "GET", "path": "/api/staff", "body": null, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:12:26.988Z", "type": "click", "on": "button", "text": "+ New"}
+{"time": "2026-11-27T15:12:29.908Z", "type": "click", "on": "input", "text": "Full name"}
+{"time": "2026-11-27T15:12:31.016Z", "type": "change", "field": "Full name", "value": "Dana Ruiz"}
+{"time": "2026-11-27T15:12:31.019Z", "type": "click", "on": "input", "text": "PIN"}
+{"time": "2026-11-27T15:12:33.016Z", "type": "change", "field": "PIN", "value": "1234"}
+{"time": "2026-11-27T15:12:33.020Z", "type": "click", "on": "input", "text": "sales.create"}
+{"time": "2026-11-27T15:12:33.020Z", "type": "change", "field": "sales.create", "value": true}
+{"time": "2026-11-27T15:12:35.571Z", "type": "click", "on": "button", "text": "Submit"}
+{"time": "2026-11-27T15:12:35.572Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"pin": "1234"}, "status": 409, "simulated": true}
+{"time": "2026-11-27T15:12:41.235Z", "type": "change", "field": "PIN", "value": "1357"}
+{"time": "2026-11-27T15:12:41.237Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"pin": "1357"}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:12:41.237Z", "type": "click", "on": "button", "text": "Submit"}
+{"time": "2026-11-27T15:12:45.158Z", "type": "click", "on": "button", "text": "⏻"}
+{"time": "2026-11-27T15:12:52.638Z", "type": "click", "on": "button", "text": "✎"}
+{"time": "2026-11-27T15:12:55.691Z", "type": "click", "on": "input", "text": "reports.view"}
+{"time": "2026-11-27T15:12:55.691Z", "type": "change", "field": "reports.view", "value": true}
+{"time": "2026-11-27T15:12:56.418Z", "type": "click", "on": "button", "text": "Submit"}
+{"time": "2026-11-27T15:12:56.419Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"id": 1, "pin": "4410"}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:13:00.607Z", "type": "click", "on": "button", "text": "✎"}
+{"time": "2026-11-27T15:13:05.125Z", "type": "change", "field": "PIN", "value": "2468"}
+{"time": "2026-11-27T15:13:05.129Z", "type": "click", "on": "button", "text": "Submit"}
+{"time": "2026-11-27T15:13:05.129Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"id": 2, "pin": "2468"}, "status": 200, "simulated": true}

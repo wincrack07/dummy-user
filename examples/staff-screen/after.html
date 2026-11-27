@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Shop POS · Staff</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1f2933; background: #f4f5f7; }
+  header { padding: 12px 20px; background: #1f2933; color: #fff; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+  main { max-width: 980px; margin: 20px auto; padding: 0 20px; }
+  .bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .bar h2 { font-size: 20px; margin: 0; flex: 1; }
+  .btn { background: #2f6fed; color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font: inherit; cursor: pointer; min-height: 44px; }
+  .btn.ghost { background: #fff; color: #1f2933; border: 1px solid #9aa5b1; }
+  .btn.small { padding: 6px 12px; min-height: 36px; font-size: 14px; }
+  .btn.danger { background: #fff; color: #b42318; border: 1px solid #e0a39b; }
+  .notice { background: #e6f4ea; border: 1px solid #9cd3ae; color: #14532d; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; }
+  .people { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .person { background: #fff; border: 1px solid #e4e7eb; border-radius: 8px; padding: 14px 16px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; align-items: center; }
+  .person h3 { margin: 0; font-size: 16px; }
+  .person p { margin: 2px 0 0; color: #52606d; }
+  .status { font-weight: 600; }
+  .status.on { color: #14653a; } .status.off { color: #7b8794; }
+  .rowactions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .panel { background: #fff; border: 1px solid #cbd2d9; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .panel h3 { margin: 0 0 14px; font-size: 17px; }
+  .field { margin-bottom: 14px; }
+  label, legend { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
+  .hint { color: #52606d; font-size: 14px; margin: 0 0 6px; }
+  input[type=text], select { width: 100%; max-width: 360px; padding: 9px 10px; border: 1px solid #9aa5b1; border-radius: 6px; font: inherit; }
+  fieldset { border: 0; margin: 0 0 14px; padding: 0; }
+  .check { display: flex; gap: 8px; align-items: center; font-weight: 400; padding: 6px 0; }
+  .check input { width: 20px; height: 20px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .err { color: #b42318; background: #fdecea; border: 1px solid #f1b0a8; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) { .person { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>Corner Shop POS</h1></header>
+<main>
+  <div class="bar">
+    <h2>Staff</h2>
+    <button class="btn" id="new" type="button">Add a person</button>
+  </div>
+  <div class="notice" id="notice" role="status" hidden></div>
+
+  <div class="panel" id="panel" hidden>
+    <h3 id="panel-title">Add a person</h3>
+    <div class="err" id="err" role="alert" hidden></div>
+    <div class="field"><label for="f-name">Full name</label><input type="text" id="f-name" name="Full name"></div>
+    <div class="field"><label for="f-role">Job</label>
+      <select id="f-role" name="Job">
+        <option value="OPR-L1">Cashier</option>
+        <option value="SUP-L2">Supervisor</option>
+        <option value="MGR">Manager</option>
+        <option value="ADMIN">Owner</option>
+      </select></div>
+    <div class="field"><label for="f-pin">Till code</label>
+      <p class="hint" id="pin-hint">4 numbers. This person types it to start using the till.</p>
+      <input type="text" id="f-pin" name="Till code" inputmode="numeric" maxlength="4"></div>
+    <fieldset class="scopes"><legend>What this person can do</legend>
+      <label class="check"><input type="checkbox" value="sales.create" name="Ring up sales">Ring up sales</label>
+      <label class="check"><input type="checkbox" value="sales.void" name="Cancel a sale">Cancel a sale</label>
+      <label class="check"><input type="checkbox" value="cash.drawer" name="Open the cash drawer">Open the cash drawer</label>
+      <label class="check"><input type="checkbox" value="reports.view" name="See end-of-day reports">See end-of-day reports</label>
+    </fieldset>
+    <div class="actions">
+      <button class="btn" id="submit" type="button">Save</button>
+      <button class="btn ghost" id="cancel" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <ul class="people" id="rows"></ul>
+</main>
+
+<script>
+  const INITIAL_DATA = {
+    staff: [
+      { id: 1, name: 'Priya Natarajan', role: 'SUP-L2', scopes: ['sales.create', 'sales.void', 'cash.drawer'], pin: '4410', active: true },
+      { id: 2, name: 'Luis Ortega', role: 'OPR-L1', scopes: ['sales.create'], pin: '1234', active: true },
+      { id: 3, name: 'Marcus Bell', role: 'OPR-L1', scopes: ['sales.create', 'cash.drawer'], pin: '7702', active: true },
+      { id: 4, name: 'Guadalupe Hernández-Whitfield', role: 'MGR', scopes: ['sales.create', 'sales.void', 'cash.drawer', 'reports.view'], pin: '9031', active: true },
+    ],
+  };
+  const fail = (status, body) => ({ __status: status, body });
+  const ROUTES = {
+    'GET /api/staff': (state) => state.staff,
+    'POST /api/staff/validate': (state, body) => {
+      if (!/^\d{4}$/.test(body.pin || '')) return fail(422, { error: 'ERR_PIN_FORMAT' });
+      if (state.staff.some((s) => s.pin === body.pin && s.id !== body.id)) return fail(409, { error: 'ERR_PIN_CONFLICT' });
+      return { ok: true };
+    },
+    'POST /api/staff/sync': (state, body) => {
+      for (const change of body.changes) {
+        if (change.op === 'create') state.staff.push({ ...change.record, id: Math.max(0, ...state.staff.map((s) => s.id)) + 1 });
+        if (change.op === 'update') Object.assign(state.staff.find((s) => s.id === change.record.id), change.record);
+        if (change.op === 'delete') state.staff = state.staff.filter((s) => s.id !== change.id);
+      }
+      return { synced: body.changes.length };
+    },
+  };
+
+  (() => {
+    const who = new URLSearchParams(location.search).get('tester') || '0';
+    const state = structuredClone(INITIAL_DATA);
+    const entries = [];
+    const log = (entry) => {
+      const full = { time: new Date().toISOString(), ...entry };
+      entries.push(full);
+      try { navigator.sendBeacon('/__log?tester=' + encodeURIComponent(who), JSON.stringify(full)); } catch {}
+    };
+    window.fetch = async (url, options = {}) => {
+      const method = (options.method || 'GET').toUpperCase();
+      const path = new URL(url, location.href).pathname;
+      const body = typeof options.body === 'string' ? JSON.parse(options.body || 'null') : null;
+      const respond = ROUTES[method + ' ' + path];
+      if (!respond) {
+        log({ type: 'api', method, path, body, simulated: false });
+        return new Response(JSON.stringify({ error: 'route not simulated' }), { status: 404 });
+      }
+      const result = respond(state, body);
+      const status = result && result.__status ? result.__status : 200;
+      log({ type: 'api', method, path, body, status, simulated: true });
+      return new Response(JSON.stringify(result && result.__status ? result.body : result), {
+        status, headers: { 'Content-Type': 'application/json' },
+      });
+    };
+    const describe = (el) => (el.innerText || el.getAttribute('aria-label') || el.name || el.id || '').trim().slice(0, 60);
+    addEventListener('click', (event) => {
+      const el = event.target.closest('button, a, input, select, summary, [role]') || event.target;
+      log({ type: 'click', on: el.tagName.toLowerCase(), text: describe(el) });
+    }, true);
+    addEventListener('change', (event) => {
+      const el = event.target;
+      log({ type: 'change', field: describe(el), value: el.type === 'checkbox' ? el.checked : String(el.value).slice(0, 80) });
+    }, true);
+    window.__test = { who, state, entries };
+    log({ type: 'start' });
+  })();
+</script>
+
+<script>
+  // The corrected screen. Same API as before; what changed is the wording and when it saves.
+  let staff = [];
+  let editing = null;
+  const $ = (id) => document.getElementById(id);
+  const JOBS = { 'OPR-L1': 'Cashier', 'SUP-L2': 'Supervisor', MGR: 'Manager', ADMIN: 'Owner' };
+  const CAN = { 'sales.create': 'ring up sales', 'sales.void': 'cancel a sale', 'cash.drawer': 'open the cash drawer', 'reports.view': 'see end-of-day reports' };
+  const firstName = (record) => record.name.split(' ')[0];
+
+  function render() {
+    $('rows').innerHTML = staff.map((s) => `
+      <li class="person">
+        <div>
+          <h3>${s.name}</h3>
+          <p>${JOBS[s.role]} · <span class="status ${s.active ? 'on' : 'off'}">${s.active ? 'Can use the till' : 'Cannot use the till'}</span></p>
+          <p>Can: ${s.scopes.length ? s.scopes.map((scope) => CAN[scope]).join(', ') : 'nothing yet'}</p>
+        </div>
+        <div class="rowactions">
+          <button class="btn ghost small" data-edit="${s.id}">Edit</button>
+          <button class="btn ghost small" data-toggle="${s.id}">${s.active ? 'Block from the till' : 'Let use the till again'}</button>
+          <button class="btn danger small" data-del="${s.id}">Delete</button>
+        </div>
+      </li>`).join('');
+  }
+
+  function say(text) { $('notice').textContent = text; $('notice').hidden = false; }
+
+  async function save(change, message) {
+    await fetch('/api/staff/sync', { method: 'POST', body: JSON.stringify({ changes: [change] }) });
+    staff = structuredClone(await (await fetch('/api/staff')).json());
+    render();
+    say('Saved. ' + message);
+  }
+
+  function openPanel(record) {
+    editing = record || null;
+    $('panel-title').textContent = record ? 'Edit ' + record.name : 'Add a person';
+    $('f-name').value = record ? record.name : '';
+    $('f-role').value = record ? record.role : 'OPR-L1';
+    $('f-pin').value = '';
+    $('pin-hint').textContent = record
+      ? 'Write 4 numbers to give a new code. Leave it empty to keep the current one.'
+      : '4 numbers. This person types it to start using the till.';
+    document.querySelectorAll('.scopes input').forEach((box) => { box.checked = record ? record.scopes.includes(box.value) : false; });
+    $('err').hidden = true;
+    $('notice').hidden = true;
+    $('panel').hidden = false;
+    $('panel').scrollIntoView({ block: 'start' });
+    $('f-name').focus();
+  }
+
+  $('new').onclick = () => openPanel(null);
+  $('cancel').onclick = () => { $('panel').hidden = true; };
+
+  $('submit').onclick = async () => {
+    const record = {
+      id: editing ? editing.id : undefined,
+      name: $('f-name').value.trim(),
+      role: $('f-role').value,
+      pin: $('f-pin').value.trim() || (editing ? editing.pin : ''),
+      scopes: [...document.querySelectorAll('.scopes input:checked')].map((box) => box.value),
+      active: editing ? editing.active : true,
+    };
+    const fail = (text) => { $('err').textContent = text; $('err').hidden = false; };
+    if (!record.name) return fail('Write the person\'s name.');
+    const res = await fetch('/api/staff/validate', { method: 'POST', body: JSON.stringify({ id: record.id, pin: record.pin }) });
+    if (!res.ok) {
+      const data = await res.json();
+      return fail(data.error === 'ERR_PIN_CONFLICT'
+        ? 'Someone else already uses the till code ' + record.pin + '. Choose a different one.'
+        : 'The till code must be 4 numbers, for example 4821.');
+    }
+    $('panel').hidden = true;
+    await save(editing ? { op: 'update', record } : { op: 'create', record },
+      editing ? record.name + ' was updated.' + (record.pin !== editing.pin ? ' New till code: ' + record.pin + '.' : '')
+              : record.name + ' was added. Till code: ' + record.pin + '.');
+  };
+
+  $('rows').onclick = async (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const id = Number(button.dataset.edit || button.dataset.toggle || button.dataset.del);
+    const record = staff.find((s) => s.id === id);
+    if (button.dataset.edit) openPanel(record);
+    if (button.dataset.toggle) {
+      const active = !record.active;
+      await save({ op: 'update', record: { id, active } },
+        active ? firstName(record) + ' can use the till again.'
+               : firstName(record) + ' can no longer use the till. They stay on this list.');
+    }
+    if (button.dataset.del) {
+      if (!confirm('Delete ' + record.name + ' for good? To keep them on the list, use "Block from the till" instead.')) return;
+      await save({ op: 'delete', id }, record.name + ' was deleted.');
+    }
+  };
+
+  fetch('/api/staff').then((res) => res.json()).then((data) => { staff = structuredClone(data); render(); });
+</script>
+</body>
+</html>

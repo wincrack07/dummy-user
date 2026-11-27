@@ -1,57 +1,87 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
-    <img alt="dummy-user: subagentes que usan tu pantalla como usuarios novatos y te dicen qué no entendieron." src="assets/banner-light.png" width="100%">
+    <img alt="dummy-user: subagents that use your screen like first-time users and tell you what they didn't understand." src="assets/banner-light.png" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="https://skills.sh"><img alt="Agent skill" src="https://img.shields.io/badge/agent%20skill-usabilidad-f1b82d?style=flat-square&labelColor=2b1b0f"></a>
-  <img alt="Funciona con Claude Code, Codex y T3 Code" src="https://img.shields.io/badge/funciona%20con-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20T3%20Code-dce7f5?style=flat-square&labelColor=2b1b0f">
-  <img alt="Niveles: leve, med y high" src="https://img.shields.io/badge/niveles-leve%20%C2%B7%20med%20%C2%B7%20high-fdfcfa?style=flat-square&labelColor=2b1b0f">
-  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-f1b82d?style=flat-square&labelColor=2b1b0f"></a>
+  <a href="https://skills.sh"><img alt="Agent skill" src="https://img.shields.io/badge/agent%20skill-usability-f1b82d?style=flat-square&labelColor=2b1b0f"></a>
+  <img alt="Works with Claude Code, Codex and T3 Code" src="https://img.shields.io/badge/works%20with-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20T3%20Code-dce7f5?style=flat-square&labelColor=2b1b0f">
+  <img alt="Levels: light, med and high" src="https://img.shields.io/badge/levels-light%20%C2%B7%20med%20%C2%B7%20high-fdfcfa?style=flat-square&labelColor=2b1b0f">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-f1b82d?style=flat-square&labelColor=2b1b0f"></a>
 </p>
 
 <p align="center">
-  <b>Un modelo simple que no ve tu código se parece mucho a quien abre tu pantalla por primera vez.</b>
+  <b>English</b> · <a href="README.es.md">Español</a>
+</p>
+
+<p align="center">
+  <b>A simple model that can't see your code behaves a lot like someone opening your screen for the first time.</b>
 </p>
 
 ```bash
 npx skills add wincrack07/dummy-user
 ```
 
-Después, en [Claude Code](https://claude.com/claude-code), Codex o un hilo de [T3 Code](https://github.com/pingdotgg/t3code): **«pásale el dummy user a esta pantalla»**, o `/dummy-user`.
+Then, in [Claude Code](https://claude.com/claude-code), Codex, or a [T3 Code](https://github.com/pingdotgg/t3code) thread: **"run the dummy user on this screen"**, or `/dummy-user`.
 
 ---
 
-## ✦ Qué hace
+## ✦ What it does
 
 |   |   |
 |---|---|
-| **Lanza usuarios novatos** | Un subagente por persona, con el modelo más simple disponible. Usan la pantalla sin ver el código, el diff ni la documentación. |
-| **Mezcla proveedores** | En T3 Code reparte las personas entre el modelo simple de cada proveedor que tengas activo (Claude, Codex, Gemini). Modelos distintos se traban en lugares distintos, igual que personas distintas. |
-| **Les da metas, no botones** | Las tareas se escriben como «dale acceso a tu cajero nuevo». Si les dices dónde hacer clic, ya no pruebas si lo encuentran. |
-| **Prueba sin tocar a nadie** | Arma una página con el HTML, CSS y JS reales y la API simulada. Guardar no escribe en ningún lado, y cada probador empieza de cero. |
-| **Comprueba antes de creer** | Compara lo que cada probador dijo con lo que de verdad hizo. Aparta las fallas de la herramienta y reproduce cada bloqueo antes de corregir. |
-| **Corrige y vuelve a probar** | Aplica los cambios y repite con probadores nuevos, para ver qué dudas desaparecieron y cuáles quedan. |
-| **Compara propuestas** | Con varias versiones de una pantalla, cada probador ve una sola y el reporte las compara tarea por tarea. |
-| **Respeta tu repo** | Lee `AGENTS.md` y `CLAUDE.md`. No despliega, no borra datos, no dispara envíos y no hace commits por su cuenta. |
+| **Launches first-time users** | One subagent per persona, on the simplest model available. They use the screen without seeing the code, the diff or the docs. |
+| **Mixes providers** | In T3 Code it asks which of your accounts and models to use, then spreads the personas across them (Claude, Codex, Gemini). Different models get stuck in different places, just as different people do. |
+| **Gives them goals, not buttons** | Tasks read like "let your new cashier take payments". Tell them where to click and you are no longer testing whether they can find it. |
+| **Tests without touching anyone** | It builds a page with the real HTML, CSS and JS and a simulated API. Saving writes nowhere, and every tester starts from zero. |
+| **Checks before it believes** | It compares what each tester said with what they really did, sets aside tool failures, and reproduces every blocker before fixing it. |
+| **Fixes and tests again** | It applies the changes and repeats with new testers, to see which doubts are gone and which remain. |
+| **Compares proposals** | With several versions of a screen, each tester sees only one, and the report compares them task by task. |
+| **Respects your repo** | It reads `AGENTS.md` and `CLAUDE.md`. It does not deploy, delete data, send anything, or commit on its own. |
 
-## ✦ Cómo corre una prueba
+## ✦ A real run
+
+A staff screen for a small shop's point of sale, written the way first drafts usually come out. Level `med`: three testers, four tasks, two rounds. Run in T3 Code 0.1.12.
+
+<table>
+<tr>
+<td width="50%"><b>Before</b><br><img src="examples/staff-screen/before.png" alt="The staff screen before: role codes, a numeric Scope column, unlabelled icons and the error ERR_PIN_CONFLICT (409)"></td>
+<td width="50%"><b>After round 1</b><br><img src="examples/staff-screen/after.png" alt="The staff screen after: plain words for each permission, labelled buttons and a message confirming what was saved"></td>
+</tr>
+</table>
+
+| Round | Tasks really saved | Said "done" and it was not saved | Words not understood |
+|---|---|---|---|
+| 1 · before | 4 of 12 | 8 | 16 |
+| 2 · after the fixes | 12 of 12 | 0 | 4 |
+
+In round 1, two of the three testers did every task on screen and reported them finished. Neither pressed `Sync`, so nothing was saved. The action log showed it; their reports did not.
+
+> *"The red `ERR_PIN_CONFLICT (409)` message with no explanation of what to do."* Literal cashier, round 1
+>
+> *"The green confirmation messages say exactly what happened, including the new code."* Rushed beginner, round 2
+
+What the run did not show is as useful: no tester made a wrong click in either round, the Codex child had no browser, and one delegated child refused the brief. It is all in the report's limits.
+
+The page, the corrected page and the full report are in [`examples/staff-screen`](examples/staff-screen).
+
+## ✦ How a test runs
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fdfcfa','primaryTextColor':'#2b1b0f','primaryBorderColor':'#2b1b0f','lineColor':'#6f6259','edgeLabelBackground':'#fdfcfa','fontFamily':'Figtree, ui-sans-serif, system-ui, sans-serif','fontSize':'16px'}}}%%
 flowchart TB
   subgraph prep [" "]
     direction LR
-    A([1 · Entender<br/>objetivo · tareas · criterio]) --> B([2 · Preparar<br/>página de prueba]) --> C{{3 · Lanzar<br/>un probador por persona}}
+    A([1 · Understand<br/>target · tasks · criterion]) --> B([2 · Prepare<br/>test page]) --> C{{3 · Launch<br/>one tester per persona}}
   end
-  subgraph ciclo [" "]
+  subgraph loop [" "]
     direction LR
-    D([4 · Comprobar<br/>dicho contra hecho]) --> E([5 · Corregir<br/>quitar antes que agregar]) -. siguen trabados .-> F([6 · Otra ronda<br/>probadores nuevos]) -.-> G([Reporte<br/>hallazgos · cambios · límites])
+    D([4 · Check<br/>said against done]) --> E([5 · Fix<br/>remove before adding]) -. still stuck .-> F([6 · Another round<br/>new testers]) -.-> G([Report<br/>findings · changes · limits])
     E --> G
   end
-  prep --> ciclo
+  prep --> loop
 
   classDef base fill:#fdfcfa,stroke:#2b1b0f,stroke-width:2px,color:#2b1b0f;
   classDef lead fill:#f1b82d,stroke:#2b1b0f,stroke-width:2px,color:#2b1b0f;
@@ -60,48 +90,48 @@ flowchart TB
   class C lead;
   class F sky;
   style prep fill:none,stroke:none;
-  style ciclo fill:none,stroke:none;
+  style loop fill:none,stroke:none;
 ```
 
-## ✦ Niveles
+## ✦ Levels
 
-| | `leve` | `med` (por defecto) | `high` |
+| | `light` | `med` (default) | `high` |
 |---|---|---|---|
-| Probadores en paralelo | 1 | 3 | 5 |
-| Tareas | 3, camino feliz | 4–5, una con error | 6–8: errores, vacíos, deshacer, celular |
-| Rondas | 1 | 2 | 3 |
-| Qué corrige | lo evidente | todo lo que no necesite backend | todo; el backend lo propone aparte |
+| Testers in parallel | 1 | 3 | 5 |
+| Tasks | 3, happy path | 4–5, one with an error | 6–8: errors, empty states, undo, phone |
+| Rounds | 1 | 2 | 3 |
+| What it fixes | the obvious | everything that needs no backend | everything; backend is proposed separately |
 
 ```text
-/dummy-user                         nivel med, sobre lo que estás trabajando
-/dummy-user leve                    una prueba rápida
-/dummy-user high el alta de usuarios
-/dummy-user med https://staging.ejemplo.com/usuarios --solo-reporte
+/dummy-user                         level med, on what you are working on
+/dummy-user light                   a quick test
+/dummy-user high adding a user
+/dummy-user med https://staging.example.com/users --report-only
 ```
 
-En Codex se invoca con `$dummy-user`. Ajustes que mandan sobre el nivel: `--personas 1,4`, `--rondas 2`, `--movil`, `--solo-reporte`.
+In Codex it is `$dummy-user`. Settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`, `--report-only`.
 
-## ✦ Las personas
+## ✦ The personas
 
-| # | Persona | Cómo se comporta | Qué destapa |
+| # | Persona | How they behave | What they uncover |
 |---|---|---|---|
-| 1 | **Novata apurada** | No lee ayudas, hace clic en lo primero que parece. | Lo que no se entiende de un vistazo. |
-| 2 | **Cajero literal** | Lee al pie de la letra, no entiende siglas ni inglés. | Jerga y textos ambiguos. |
-| 3 | **Desconfiada** | Teme romper algo, busca cómo deshacer. | Acciones sin confirmación ni vuelta atrás. |
-| 4 | **Mayor en celular** | Vista cansada, pantalla de 390 px. | Letra chica, poco contraste, botones pequeños. |
-| 5 | **Viene de otro sistema** | Espera las palabras de su Excel o de su programa anterior. | Nombres que no coinciden con los del oficio. |
-| 6 | **Solo teclado** (opcional) | Navega con Tab y Enter. | Lo que no se alcanza o no tiene nombre. |
+| 1 | **Rushed beginner** | Reads no help, clicks the first thing that looks right. | What cannot be understood at a glance. |
+| 2 | **Literal cashier** | Reads every word literally, no acronyms or foreign words. | Jargon and ambiguous text. |
+| 3 | **Wary** | Afraid of breaking something, looks for undo. | Actions with no confirmation or way back. |
+| 4 | **Older, on a phone** | Tired eyes, a 390 px screen. | Small text, low contrast, small buttons. |
+| 5 | **Comes from another system** | Expects the words of their Excel or old program. | Names that do not match the trade's. |
+| 6 | **Keyboard only** (optional) | Moves with Tab and Enter. | What cannot be reached or has no name. |
 
-Los oficios son de un punto de venta. Para otro rubro, la skill conserva el carácter de cada persona y le cambia el oficio por el de quien de verdad usará tu pantalla.
+The jobs come from a point of sale. For another field, the skill keeps each persona's character and swaps the job for that of whoever will really use your screen.
 
-## ✦ Dónde prueban
+## ✦ Where they test
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'primaryColor':'#fdfcfa','primaryTextColor':'#2b1b0f','primaryBorderColor':'#2b1b0f','lineColor':'#6f6259','edgeLabelBackground':'#fdfcfa','fontFamily':'Figtree, ui-sans-serif, system-ui, sans-serif','fontSize':'16px'}}}%%
 flowchart LR
-  P([página de prueba<br/>guardan todo]) -- si no se puede armar --> S([servidor demo<br/>guardan, no borran])
-  S -- si no hay --> U([URL real<br/>solo lectura])
-  P -. sin navegador para el subagente .-> K([recorrido<br/>por capturas])
+  P([test page<br/>save anything]) -- if it cannot be built --> S([demo server<br/>save, never delete])
+  S -- if there is none --> U([real URL<br/>read only])
+  P -. no browser for the subagent .-> K([screenshot<br/>walkthrough])
 
   classDef ok fill:#dce7f5,stroke:#2b1b0f,stroke-width:2px,color:#2b1b0f;
   classDef mid fill:#f1b82d,stroke:#2b1b0f,stroke-width:2px,color:#2b1b0f;
@@ -113,11 +143,11 @@ flowchart LR
   class K off;
 ```
 
-1. **Página de prueba.** El HTML, CSS y JS reales con la API simulada. Lleva una bitácora de clics y llamadas por probador, que es lo que permite comprobar qué hizo cada uno. La receta está en [`references/arnes.md`](skills/dummy-user/references/arnes.md).
-2. **Servidor local del proyecto**, en su modo demo y con la cuenta de prueba que indiquen sus instrucciones.
-3. **Una URL**, en solo lectura: el probador se detiene antes del botón final y describe qué iba a hacer.
+1. **A test page.** The real HTML, CSS and JS with a simulated API. A small server that ships with the skill records each tester's clicks and calls, which is what makes it possible to check what each one did. The recipe is in [`references/harness.md`](skills/dummy-user/references/harness.md).
+2. **The project's local server**, in its demo mode and with the test account its instructions name.
+3. **A URL**, read only: the tester stops before the final button and describes what they were about to do.
 
-## ✦ Instalar
+## ✦ Install
 
 <table>
 <tr><td><b>skills CLI</b></td><td>
@@ -129,49 +159,54 @@ npx skills add wincrack07/dummy-user
 </td></tr>
 <tr><td><b>Manual</b></td><td>
 
-Copia la carpeta `skills/dummy-user` a la carpeta de skills de tu agente: `~/.claude/skills/`, `~/.codex/skills/` o `~/.agents/skills/`. Para compartirla con un repo, a su `.claude/skills/` o `.agents/skills/`.
+Copy the `skills/dummy-user` folder into your agent's skills directory: `~/.claude/skills/`, `~/.codex/skills/` or `~/.agents/skills/`. To share it with a repository, into its `.claude/skills/` or `.agents/skills/`.
 
 </td></tr>
 </table>
 
-En T3 Code no se instala aparte: la usa el agente de cada hilo, así que basta con tenerla en el proveedor con el que orquestas.
+T3 Code needs no separate install: the agent of each thread uses it, so it is enough to have it on the provider you orchestrate with.
 
-**También se activa sola con frases como:**
+**It also triggers on prompts like:**
 
-> - *«Pásale el dummy user a esta pantalla.»*
-> - *«Pruébalo como alguien que no sabe.»*
-> - *«Que un agente vea si esta pantalla se entiende.»*
-> - *«Compara estas dos propuestas con usuarios novatos.»*
+> - *"Run the dummy user on this screen."*
+> - *"Test it like someone who doesn't know."*
+> - *"Compare these two proposals with first-time users."*
+
+The skill is written in English and works in the language of your screen: for a Spanish UI, the testers, the tasks and the report are in Spanish.
 
 <details>
-<summary><b>Requisitos</b></summary>
+<summary><b>Requirements</b></summary>
 
-- Un agente que pueda lanzar subagentes: Claude Code (los probadores usan `haiku`), Codex, o T3 Code con sus herramientas de delegación. Cómo se lanza en cada uno está en [`references/entornos.md`](skills/dummy-user/references/entornos.md).
-- Una herramienta de navegador que el subagente pueda usar: la vista previa del editor o de T3 Code, Claude in Chrome o un MCP de Playwright. Sin ella, el recorrido se hace con capturas.
+- An agent that can launch subagents: Claude Code (testers use `haiku`), Codex, or T3 Code with its delegation tools. How to launch in each is in [`references/environments.md`](skills/dummy-user/references/environments.md).
+- A browser tool the subagent can use: the editor's or T3 Code's preview, Claude in Chrome, or a Playwright MCP. Without one, the walkthrough is done with screenshots.
+- Python 3 for the test page's server. Standard library only.
 
 </details>
 
 <details>
-<summary><b>Notas y límites</b></summary>
+<summary><b>Notes and limitations</b></summary>
 
-- Un probador que recorre una pantalla puede tardar más de 10 minutos y gastar cientos de miles de tokens, aunque use el modelo más barato. `high` avisa cuántos va a lanzar antes de arrancar.
-- Un modelo simple no es una persona. Encuentra textos confusos, pasos que faltan y controles que no hacen lo que parecen. No reemplaza una prueba con tus usuarios reales.
-- La bitácora solo existe en la página de prueba. En un servidor demo o una URL, la comprobación es manual.
-- La página de prueba atrapa llamadas hechas con `fetch`. Si tu pantalla usa otra cosa, hay que adaptarla.
-- Las instrucciones para T3 Code se escribieron contra la versión 0.1.12 (noviembre de 2026). En Codex, elegir el modelo de cada subagente depende de la versión.
+- A tester walking through a large screen can take more than 10 minutes and spend hundreds of thousands of tokens, even on the cheapest model. `high` says how many it will launch before it starts.
+- A simple model is not a person. It finds confusing text, missing steps and controls that do not do what they seem to. It does not replace a test with your real users.
+- The action log exists only on the test page. On a demo server or a URL, the check is manual.
+- The test page catches calls made with `fetch`. If your screen uses something else, it has to be adapted.
+- The T3 Code instructions were written against version 0.1.12 (November 2026). There, a Codex child thread had no browser, so that persona had to move to another provider. In Codex, picking a model per subagent depends on the version.
 
 </details>
 
 <details>
-<summary><b>Archivos</b></summary>
+<summary><b>Files</b></summary>
 
 ```text
 skills/dummy-user/
-├── SKILL.md                el flujo de la prueba, las personas y el brief
-├── agents/openai.yaml      nombre y descripción para Codex
+├── SKILL.md                    the test flow, the personas and the brief
+├── agents/openai.yaml          name and description for Codex
+├── scripts/harness_server.py   serves the test page and records each tester's actions
 └── references/
-    ├── arnes.md            la página de prueba: API simulada y bitácora
-    └── entornos.md         cómo lanzar probadores en Claude Code, Codex y T3 Code
+    ├── harness.md              the test page: simulated API and action log
+    ├── environments.md         how to launch testers in Claude Code, Codex and T3 Code
+    └── brief-es.md             the brief and personas in Spanish
+examples/staff-screen/          the real run above: before, after and report
 ```
 
 </details>
@@ -179,6 +214,6 @@ skills/dummy-user/
 ---
 
 <p align="center">
-  <a href="https://juliosaldana.com"><img src="assets/made-by.png" width="56" alt="Logo de Julio Saldaña"></a><br>
-  <sub>Hecho por <a href="https://juliosaldana.com"><b>Julio Saldaña</b></a> · <a href="LICENSE">MIT</a></sub>
+  <a href="https://juliosaldana.com"><img src="assets/made-by.png" width="56" alt="Julio Saldaña logo"></a><br>
+  <sub>Made by <a href="https://juliosaldana.com"><b>Julio Saldaña</b></a> · <a href="LICENSE">MIT</a></sub>
 </p>

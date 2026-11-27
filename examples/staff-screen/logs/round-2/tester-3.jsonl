@@ -1,0 +1,30 @@
+{"time": "2026-11-27T15:15:13.358Z", "type": "start"}
+{"time": "2026-11-27T15:15:13.359Z", "type": "api", "method": "GET", "path": "/api/staff", "body": null, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:15:36.767Z", "type": "click", "on": "button", "text": "Add a person"}
+{"time": "2026-11-27T15:15:50.380Z", "type": "change", "field": "Full name", "value": "Dana Ruiz"}
+{"time": "2026-11-27T15:15:51.423Z", "type": "change", "field": "Till code", "value": "1234"}
+{"time": "2026-11-27T15:15:51.431Z", "type": "click", "on": "input", "text": "Ring up sales"}
+{"time": "2026-11-27T15:15:51.431Z", "type": "change", "field": "Ring up sales", "value": true}
+{"time": "2026-11-27T15:16:18.685Z", "type": "click", "on": "button", "text": "Save"}
+{"time": "2026-11-27T15:16:18.685Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"pin": "1234"}, "status": 409, "simulated": true}
+{"time": "2026-11-27T15:16:31.435Z", "type": "change", "field": "Till code", "value": "5678"}
+{"time": "2026-11-27T15:16:31.438Z", "type": "click", "on": "button", "text": "Save"}
+{"time": "2026-11-27T15:16:31.438Z", "type": "api", "method": "POST", "path": "/api/staff/sync", "body": {"changes": [{"op": "create", "record": {"name": "Dana Ruiz", "role": "OPR-L1", "pin": "5678", "scopes": ["sales.create"], "active": true}}]}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:16:31.438Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"pin": "5678"}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:16:31.438Z", "type": "api", "method": "GET", "path": "/api/staff", "body": null, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:16:41.466Z", "type": "click", "on": "button", "text": "Block from the till"}
+{"time": "2026-11-27T15:16:41.467Z", "type": "api", "method": "POST", "path": "/api/staff/sync", "body": {"changes": [{"op": "update", "record": {"id": 3, "active": false}}]}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:16:41.467Z", "type": "api", "method": "GET", "path": "/api/staff", "body": null, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:16:54.776Z", "type": "click", "on": "button", "text": "Edit"}
+{"time": "2026-11-27T15:17:02.532Z", "type": "change", "field": "See end-of-day reports", "value": true}
+{"time": "2026-11-27T15:17:02.531Z", "type": "click", "on": "input", "text": "See end-of-day reports"}
+{"time": "2026-11-27T15:17:05.085Z", "type": "api", "method": "POST", "path": "/api/staff/sync", "body": {"changes": [{"op": "update", "record": {"id": 1, "name": "Priya Natarajan", "role": "SUP-L2", "pin": "4410", "scopes": ["sales.create", "sales.void", "cash.drawer", "reports.view"], "active": true}}]}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:17:05.085Z", "type": "click", "on": "button", "text": "Save"}
+{"time": "2026-11-27T15:17:05.085Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"id": 1, "pin": "4410"}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:17:05.085Z", "type": "api", "method": "GET", "path": "/api/staff", "body": null, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:17:13.396Z", "type": "click", "on": "button", "text": "Edit"}
+{"time": "2026-11-27T15:17:23.654Z", "type": "change", "field": "Till code", "value": "2468"}
+{"time": "2026-11-27T15:17:23.658Z", "type": "click", "on": "button", "text": "Save"}
+{"time": "2026-11-27T15:17:23.658Z", "type": "api", "method": "POST", "path": "/api/staff/validate", "body": {"id": 2, "pin": "2468"}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:17:23.658Z", "type": "api", "method": "POST", "path": "/api/staff/sync", "body": {"changes": [{"op": "update", "record": {"id": 2, "name": "Luis Ortega", "role": "OPR-L1", "pin": "2468", "scopes": ["sales.create"], "active": true}}]}, "status": 200, "simulated": true}
+{"time": "2026-11-27T15:17:23.658Z", "type": "api", "method": "GET", "path": "/api/staff", "body": null, "status": 200, "simulated": true}

@@ -1,241 +1,197 @@
 ---
 name: dummy-user
-description: Prueba de usabilidad con subagentes que actúan como usuarios novatos (el «dummy user» o «usuario tonto») sobre una pantalla o flujo del proyecto en el que se está trabajando, un cambio reciente, varias propuestas de diseño o una URL. Lanza probadores con el modelo más simple y personalidades distintas, en rondas; comprueba lo que reportan, entrega qué no entenderían y qué preguntarían, y aplica las correcciones. Niveles leve, med (por defecto) y high. Úsala cuando pidan probar algo «como usuario», «como alguien que no sabe», «que lo pruebe un agente», «pásale el dummy user», una prueba de usabilidad, ver si una pantalla o propuesta se entiende, comparar propuestas con usuarios, o validar un flujo de un dashboard, panel de administración o app web, aunque no digan «skill» ni «usabilidad». No es para pruebas unitarias, e2e de regresión ni revisión de código.
-argument-hint: "[leve|med|high] [pantalla, ruta o URL] [--solo-reporte]"
+description: Usability test with subagents that act as first-time users (the "dummy user", «usuario tonto» or «usuario novato») on a screen or flow of the current project, a recent change, several design proposals, or a URL. Launches testers on the simplest model with different personas, in rounds; checks what they report, tells you what they would not understand and what they would ask, and applies the fixes. Levels light, med (default) and high. Use when asked to test something "as a user", "like someone who doesn't know", "have an agent try it", «pruébalo como alguien que no sabe», «pásale el dummy user», for a usability test, to see whether a screen or proposal is understandable, to compare proposals with users, or to validate a flow in a dashboard, admin panel or web app, even if they never say "skill" or "usability". Not for unit tests, e2e regression tests or code review.
+argument-hint: "[light|med|high] [screen, route or URL] [--report-only]"
 ---
 
-# Dummy user: prueba con usuario novato
+# Dummy user: test with first-time users
 
-Un modelo simple que no ve el código se parece mucho a una persona que abre la pantalla por primera vez: lee literal,
-no adivina la intención del programador y se traba con la jerga. Sus dudas son señales reales de diseño. Esta skill
-convierte eso en un ciclo: probar → comprobar → corregir → volver a probar.
+A simple model that cannot see the code behaves a lot like a person opening the screen for the first time: it reads literally, does not guess what the programmer meant, and gets stuck on jargon. Its doubts are real design signals. This skill turns that into a loop: test → check → fix → test again.
 
-Quien orquesta (tú) prepara todo, comprueba y corrige. Los probadores solo usan la pantalla y cuentan lo que les pasa.
+You, the orchestrator, prepare everything, check and fix. The testers only use the screen and say what happens to them.
 
-## Uso
+## Language
 
-`/dummy-user [nivel] [objetivo] [--solo-reporte]` (en Codex, `$dummy-user`), o en lenguaje natural («pruébalo leve»,
-«haz una prueba high de Configuración → Usuarios»).
+Talk to the user in their language. Write the tasks, the tester brief and the tester reports in the language of the screen under test, because a tester has to read it the way its real users do. For a screen in Spanish, a ready brief and the personas are in [references/brief-es.md](references/brief-es.md).
 
-- **nivel**: `leve`, `med` (por defecto) o `high`.
-- **objetivo**: si no se dice, es lo que se está trabajando en la conversación o el diff de la rama actual contra su
-  base. También puede ser una pantalla o flujo del proyecto («el alta de usuarios»), una URL o varias propuestas de
-  la misma pantalla (ver «Si hay varias propuestas»).
-- **--solo-reporte**: reporta sin tocar el código.
-- Ajustes opcionales que mandan sobre el nivel: `--personas 1,4`, `--rondas 2`, `--movil`.
+## Usage
 
-## Niveles
+`/dummy-user [level] [target] [--report-only]` (in Codex, `$dummy-user`), or in plain language ("give it a light test", "run a high test on Settings → Users").
 
-| | leve | med (por defecto) | high |
+- **level**: `light`, `med` (default) or `high`. `leve` means `light`.
+- **target**: if none is given, it is what the conversation is working on, or the current branch's diff against its base. It can also be a screen or flow of the project ("adding a user"), a URL, or several proposals for the same screen (see "With several proposals").
+- **--report-only**: report without touching the code.
+- Optional settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`. The Spanish forms `--solo-reporte`, `--rondas` and `--movil` mean the same.
+
+## Levels
+
+| | light | med (default) | high |
 |---|---|---|---|
-| Probadores en paralelo | 1 | 3 | 5 (+1 de teclado si el navegador lo permite) |
-| Personas | 1 | 1, 2, 3 (la 3 en celular) | 1 a 5 (la 4 en celular) |
-| Tareas | 3, camino feliz | 4–5, una con error | 6–8: errores, vacíos, deshacer, celular |
-| Rondas | 1: probar y corregir | 2: probar, corregir, volver a probar | 3; en la tercera solo vuelven quienes siguieron trabados |
-| Qué se corrige | solo lo evidente (textos, orden, nombres) | todo lo que no necesite backend | todo; lo de backend se propone aparte |
-| Ejecuciones del probador | 1 | hasta 6 | hasta 13 |
+| Testers in parallel | 1 | 3 | 5 (+1 keyboard-only if the browser allows it) |
+| Personas | 1 | 1, 2, 3 (3 on a phone) | 1 to 5 (4 on a phone) |
+| Tasks | 3, happy path | 4–5, one with an error | 6–8: errors, empty states, undo, phone |
+| Rounds | 1: test and fix | 2: test, fix, test again | 3; in the third only those still stuck come back |
+| What gets fixed | only the obvious (wording, order, names) | everything that needs no backend | everything; backend changes are proposed separately |
+| Tester runs | 1 | up to 6 | up to 13 |
 
-Un probador que recorre una pantalla con el navegador puede tardar más de 10 minutos y gastar cientos de miles de
-tokens, aunque sea el modelo más barato. Por eso el brief le pone un tope de intentos por tarea, y en `high` avisas en
-una línea cuántos probadores y rondas vas a lanzar antes de arrancar.
+A tester walking through a screen with a browser can take more than 10 minutes and spend hundreds of thousands of tokens, even on the cheapest model. That is why the brief caps the attempts per task, and why on `high` you say in one line how many testers and rounds you are about to launch before you start.
 
-## Las personas
+## The personas
 
-Cada probador es una persona distinta. Su voz y sus límites son lo que hace útil el reporte, así que dáselos completos.
+Each tester is a different person. Their voice and their limits are what make the report useful, so give them in full.
 
-1. **Novata apurada**: dueña de un negocio pequeño. Poca paciencia, no lee textos de ayuda, hace clic en lo primero
-   que parece correcto.
-2. **Cajero literal**: primer trabajo con sistemas. Lee cada palabra al pie de la letra, no entiende siglas ni
-   palabras en inglés y se asusta con los mensajes en rojo.
-3. **Desconfiada**: le da miedo romper algo. Lee todo, busca cómo deshacer y no guarda si no está segura. Reporta lo
-   que le da miedo.
-4. **Mayor en celular**: más de 60 años, vista cansada, pantalla de 390 px. Reporta letra chica, poco contraste,
-   botones pequeños y lo que no ve sin hacer scroll.
-5. **Viene de otro sistema**: gerente que usaba Excel u otro programa. Espera sus propias palabras («perfil»,
-   «turno», «cajero») y compara todo con lo que conoce.
-6. **Solo teclado** (opcional en high): navega con Tab y Enter. Reporta lo que no alcanza o lo que no tiene nombre.
+1. **Rushed beginner**: owns a small business. Little patience, does not read help text, clicks the first thing that looks right.
+2. **Literal cashier**: first job with a computer system. Reads every word literally, does not understand acronyms or foreign words, and is scared by red messages.
+3. **Wary**: afraid of breaking something. Reads everything, looks for a way to undo, and does not save unless sure. Reports what scares them.
+4. **Older, on a phone**: over 60, tired eyes, a 390 px screen. Reports small text, low contrast, small buttons and what cannot be seen without scrolling.
+5. **Comes from another system**: a manager who used Excel or another program. Expects their own words ("profile", "shift", "cashier") and compares everything with what they know.
+6. **Keyboard only** (optional on high): moves with Tab and Enter. Reports what cannot be reached or has no name.
 
-Los oficios de la lista son de un punto de venta. Si el producto es de otro rubro, conserva el carácter de cada
-persona (apurada, literal, desconfiada, vista cansada, viene de otro sistema) y cámbiale el oficio y las palabras por
-los de quien de verdad usará la pantalla: recepcionista de una clínica, profesor, contadora. Sácalo del repo o
-pregúntalo si no está claro.
+The jobs in the list come from a point of sale. For a product in another field, keep each persona's character (rushed, literal, wary, tired eyes, comes from another system) and swap the job and the vocabulary for those of whoever will really use the screen: a clinic receptionist, a teacher, an accountant. Take it from the repository, or ask if it is unclear.
 
-## Paso 1: entender qué se prueba
+## Step 1: understand what is being tested
 
-1. Lee las instrucciones del repo (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`). Sus reglas de seguridad (cuenta de
-   prueba, no desplegar, no borrar datos, no disparar envíos) mandan sobre esta skill.
-2. Ubica el objetivo: la conversación, `git diff` contra la rama base, la pantalla nombrada o la URL. Anota qué flujos
-   toca.
-3. Escribe las tareas como **metas de negocio**, en palabras de la persona: «tu cajero nuevo empieza mañana, dale
-   acceso para cobrar». Nunca nombres botones, secciones ni términos técnicos: si se los das, ya no estás probando si
-   los encuentra.
-4. Para ti (no para el probador) anota **cómo se comprueba** cada tarea: qué debe quedar guardado o qué debe verse
-   al final. Pide resultados que se noten: «cambia el color a verde» sobre una pantalla roja se puede comprobar;
-   cambiar un rojo por otro casi igual, no.
+1. Read the repository's instructions (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`). Their safety rules (test account, no deploys, no deleting data, no sending anything) override this skill.
+2. Find the target: the conversation, `git diff` against the base branch, the named screen, or the URL. Note which flows it touches.
+3. Write the tasks as **business goals**, in the persona's words: "your new cashier starts tomorrow, let them take payments". Never name buttons, sections or technical terms: if you hand those over, you are no longer testing whether they can be found.
+4. For yourself, not for the tester, note **how each task is checked**: what must end up saved, or what must be visible at the end. Ask for results that show: "change the colour to green" on a red screen can be checked; swapping one red for a nearly identical one cannot.
 
-## Paso 2: preparar dónde prueban
+## Step 2: prepare where they test
 
-En este orden de preferencia:
+In this order of preference:
 
-1. **Página de prueba (arnés)** con el HTML, CSS y JS reales y la API simulada. Es lo más seguro, porque guardar no
-   toca a nadie, y lo único que te deja comprobar después qué hizo cada probador. La receta, con el código de la
-   API simulada y la bitácora, está en [references/arnes.md](references/arnes.md).
-2. **Servidor local del proyecto**, en su modo de prueba o demo y con la cuenta de prueba que indiquen sus
-   instrucciones. Si ese modo usa datos reales, guardar escribe de verdad: escoge tareas que no borren ni envíen
-   nada.
-3. **La URL que te den** (staging, preview, producción): solo lectura. El probador se detiene antes del botón final y
-   lo describe.
+1. **A test page (harness)** with the real HTML, CSS and JS and a simulated API. It is the safest, because saving touches nobody, and it is the only option that lets you check afterwards what each tester did. The recipe, with the simulated API and the action log, is in [references/harness.md](references/harness.md).
+2. **The project's local server**, in its test or demo mode and with the test account its instructions name. If that mode uses real data, saving writes for real: pick tasks that delete and send nothing.
+3. **The URL you were given** (staging, preview, production): read only. The tester stops before the final button and describes it.
 
-Tres cosas que arruinan una prueba si no las cuidas:
+Three things ruin a test if you neglect them:
 
-- **Cada probador empieza de cero.** Si dos comparten el estado, el segundo encuentra las tareas ya hechas. Dale a
-  cada uno su propia dirección (`?probador=2`) y su propia pestaña. En un servidor demo con datos compartidos, lanza
-  de uno en uno o reparte tareas que no se pisen.
-- **Datos creíbles y tranquilos.** Nombres reales, algún caso raro (vacío, nombre largo, registro viejo). Quita
-  alarmas que no son parte de la prueba, como «impresora sin conexión»: el probador las reporta como error de la
-  pantalla.
-- **Probarla tú primero.** Abre la página y haz una tarea antes de lanzar a nadie. Un arnés roto produce reportes
-  sobre el arnés.
+- **Every tester starts from zero.** If two share state, the second finds the tasks already done. Give each one their own address (`?tester=2`) and their own tab. On a demo server with shared data, launch them one at a time or hand out tasks that do not collide.
+- **Believable, calm data.** Real-looking names and a few odd cases (empty, a long name, an old record). Remove alarms that are not part of the test, such as "printer offline": the tester reports them as errors of the screen.
+- **Try it yourself first.** Open the page and do one task before launching anyone. A broken harness produces reports about the harness.
 
-**Cómo interactúa el probador.** Con las herramientas de navegador que tenga la sesión (vista previa del editor, el
-navegador integrado, la vista previa de T3 Code, Claude in Chrome o un MCP de Playwright). Que el usuario pida esta
-prueba cuenta como pedir trabajo en el navegador. Si el subagente no tiene un navegador interactivo, haz un **recorrido por capturas**:
+**How the tester interacts.** With the browser tools the session has (the editor's preview, the built-in browser, T3 Code's preview, Claude in Chrome, or a Playwright MCP). The user asking for this test counts as asking for browser work. If the subagent has no interactive browser, do a **screenshot walkthrough**:
 
-- tú pintas cada estado de la pantalla y le pasas la imagen;
-- el probador dice qué haría;
-- tú ejecutas esa acción, le pasas el siguiente estado y sigues la conversación con el mismo probador.
+- you render each state of the screen and pass the image;
+- the tester says what they would do;
+- you perform that action, pass the next state, and continue the conversation with the same tester.
 
-Para el celular, usa 390 px de ancho.
+For the phone, use a width of 390 px.
 
-## Paso 3: lanzar a los probadores
+## Step 3: launch the testers
 
-- Lanza un subagente por persona, todos en paralelo, con el **modelo más simple disponible** y el esfuerzo de
-  razonamiento más bajo. Esto manda aunque el repo pida otro modelo para subagentes de lectura: aquí la simpleza es
-  justamente lo que se busca. Las correcciones las haces tú, con el modelo de la sesión.
-- Cómo se lanza depende de dónde corres. En Claude Code, la herramienta Agent con `model: "haiku"`. En Codex, en T3
-  Code o en otro agente, sigue [references/entornos.md](references/entornos.md).
-- Si tienes varios proveedores a la mano (por ejemplo en T3 Code), reparte las personas entre el modelo simple de
-  cada uno. Modelos distintos se traban en lugares distintos, igual que personas distintas. Entre rondas, deja cada
-  persona en el mismo modelo, para que la diferencia venga de tu corrección y no del cambio de modelo.
-- Dale solo el brief de abajo. No le pases código, el diff, documentación ni qué cambió.
-- Cada ronda usa probadores nuevos, para que no recuerden la ronda anterior.
+- Launch one subagent per persona, all in parallel, on the **simplest model available** with the lowest reasoning effort. This holds even if the repository asks for another model for read-only subagents: here simplicity is the point. You make the fixes, with the session's model.
+- How to launch depends on where you run. In Claude Code, the Agent tool with `model: "haiku"`. In Codex, T3 Code or another agent, follow [references/environments.md](references/environments.md).
+- If you have several providers or accounts at hand (for example in T3 Code), **ask the user which ones to use** before launching: list the accounts you can use with the simple model you suggest for each, your recommendation first, and let them pick several. Skip the question if they already told you, or if there is only one option.
+- Spread the personas across the models they picked. Different models get stuck in different places, just as different people do. Between rounds, keep each persona on the same model, so a difference comes from your fix and not from the change of model.
+- Give the tester only the brief below. No code, no diff, no documentation, and no word on what changed.
+- Every round uses new testers, so they do not remember the previous one.
 
-### Brief del probador (cópialo y llena las llaves)
+### Tester brief (copy it and fill in the braces)
 
 ```
-Eres {persona: nombre y descripción completa de la lista}. Es tu primera vez en esta pantalla y nadie te
-explicó nada.
+The user asked for a usability test of this screen with simulated first-time users, and you are one of the
+testers. {If harness: it is a local test page with made-up data; nothing you do there reaches anyone.}
 
-Cómo entras: {URL propia de este probador / servidor demo / URL dada, o «te iré mostrando capturas»}.
-{Si aplica: usa una pantalla de 390 px de ancho.}
-Trabaja en tu propia pestaña y no la cierres. Si la pierdes, abre la misma dirección y anótalo.
+You are {persona: name and full description from the list}. This is your first time on this screen and
+nobody explained anything to you.
 
-Reglas:
-- Solo usas lo que una persona ve y toca: mirar la pantalla, hacer clic, escribir, desplazarte. No leas
-  código, archivos ni documentación, y no uses herramientas que lean el HTML o ejecuten JavaScript para
-  encontrar cosas que no están a la vista.
-- Actúa como tu persona: si eres apurada, lees por encima; si eres desconfiada, lees todo.
-- Narra lo que piensas en cada paso: «busco…», «creo que esto es…», «no sé qué significa…».
-- Si algo no se entiende, no lo adivines como experta: anótalo como duda.
-- Si tras unos 10 pasos no avanzas en una tarea, ríndete, anótalo y pasa a la siguiente. Una persona real
-  ya se habría ido.
-- No digas que terminaste una tarea si no viste en la pantalla la prueba de que quedó hecha. Di qué viste.
-- {Si es arnés: puedes guardar todo. Si es demo: puedes guardar, pero no borres ni envíes nada.
-   Si es una URL real: detente antes de cualquier botón final y describe qué ibas a hacer.}
+How you get in: {this tester's own URL / demo server / given URL, or "I will show you screenshots"}.
+{If it applies: use a screen 390 px wide.}
+Work in your own tab and do not close it. If you lose it, open the same address again and note it.
 
-Tareas (son metas, a propósito no te digo dónde hacer clic):
-1. {tarea}
-2. {tarea}
+Rules:
+- You only use what a person sees and touches: look at the screen, click, type, scroll. Do not read code,
+  files or documentation, and do not use tools that read the HTML or run JavaScript to find things that
+  are not in view.
+- Act as your persona: if you are rushed, you skim; if you are wary, you read everything.
+- Say what you are thinking at every step: "I'm looking for…", "I think this is…", "I don't know what
+  … means".
+- If something is unclear, do not work it out like an expert would: write it down as a doubt.
+- If after about 10 steps you are getting nowhere on a task, give up, note it and move to the next one.
+  A real person would have left by now.
+- Do not say you finished a task unless you saw proof on the screen that it was done. Say what you saw.
+- {If harness: you may save anything. If demo: you may save, but delete and send nothing.
+   If a real URL: stop before any final button and describe what you were about to do.}
+
+Tasks (they are goals; on purpose I am not telling you where to click):
+1. {task}
+2. {task}
 …
 
-Entrega este reporte, en español y sin palabras técnicas:
+Hand in this report, in {language of the screen} and without technical words:
 
-## Por tarea
-- ¿La terminaste? (sí / con dudas / no, me rendí) y qué viste que lo confirma
-- Pasos que diste, incluidos los clics equivocados
-- Dónde dudaste y cuánto (poco / bastante / me rendí)
-- Palabras o etiquetas que no entendiste, copiadas tal cual
-- Preguntas que le harías a soporte
-- Lo que esperabas que pasara y no pasó
+## Per task
+- Did you finish it? (yes / with doubts / no, I gave up) and what you saw that confirms it
+- The steps you took, including the wrong clicks
+- Where you hesitated and how much (a little / a lot / I gave up)
+- Words or labels you did not understand, copied exactly
+- Questions you would ask support
+- What you expected to happen that did not
 
-## Al final
-- Las 5 cosas más confusas, de la peor a la menos grave
-- Lo que te resultó fácil (para que no lo cambien)
-- En una frase: ¿volverías a usar esta pantalla tú sola o pedirías ayuda?
-- Problemas que no son de la pantalla: la pestaña se perdió, una herramienta falló, algo que no pudiste
-  probar
+## At the end
+- The 5 most confusing things, worst first
+- What was easy (so nobody changes it)
+- In one sentence: would you use this screen again on your own, or would you ask for help?
+- Problems that are not the screen's: the tab was lost, a tool failed, something you could not try
 ```
 
-### Si hay varias propuestas
+### With several proposals
 
-Cuando el objetivo son dos o más versiones de la misma pantalla, cada probador ve **una sola**. Quien ya resolvió la
-tarea en la primera versión llega enseñado a la segunda y la hace parecer mejor de lo que es.
+When the target is two or more versions of the same screen, each tester sees **only one**. Someone who already solved the task in the first version arrives trained for the second and makes it look better than it is.
 
-- Lanza la misma persona una vez por propuesta, cada una con su dirección y sin saber que existen otras.
-- Usa las mismas tareas en todas, para poder comparar.
-- En el reporte final, compara por tarea: en cuál se terminó, en cuál hubo menos dudas y qué palabras fallaron en
-  cada una. Recomienda una, o qué tomar de cada una.
+- Launch the same persona once per proposal, each with its own address and unaware that others exist.
+- Use the same tasks in all of them, so they can be compared.
+- In the final report, compare task by task: where it was finished, where there were fewer doubts, and which words failed in each. Recommend one, or say what to take from each.
 
-## Paso 4: comprobar y consolidar
+## Step 4: check and consolidate
 
-Un modelo simple a veces dice que terminó sin haberlo logrado, o falla por culpa de la herramienta y no de la
-pantalla. Antes de creerle:
+A simple model sometimes says it finished when it did not, or fails because of the tool and not the screen. Before believing it:
 
-1. **Compara lo que dijo con lo que pasó.** Revisa la bitácora del arnés o el estado final contra tu criterio de
-   cada tarea. Marca cada una como: lograda, lograda con dudas, no lograda, o **dijo que sí y no quedó**. Esta
-   última es un hallazgo grave: la pantalla hizo creer que el cambio se guardó.
-2. **Aparta lo que no es de la pantalla**: pestaña perdida, herramienta que falló, datos del entorno de prueba. Va
-   en «límites de la prueba», no en hallazgos.
-3. **Reproduce tú cada bloqueo** en la pantalla antes de tocar código. Si no lo puedes reproducir, anótalo como «no
-   reproducido» y no lo corrijas.
+1. **Compare what it said with what happened.** Check the harness log or the final state against your criterion for each task. Mark each as: done, done with doubts, not done, or **said yes and it was not saved**. The last one is a serious finding: the screen made someone believe the change was saved.
+2. **Set aside what is not the screen's fault**: a lost tab, a tool that failed, data from the test environment. It goes under "limits of the test", not under findings.
+3. **Reproduce every blocker yourself** on the screen before touching code. If you cannot reproduce it, note it as "not reproduced" and do not fix it.
 
-Después junta los reportes y quita duplicados. Para cada hallazgo anota: qué pasó (en palabras del usuario, con el
-texto exacto de la pantalla), quién lo sufrió, en qué tarea, la gravedad (**bloquea**, **confunde** o **molesta**) y
-el tipo (texto confuso, falta un paso o un dato, el control no hace lo que parece, no se encuentra, ruido que sobra).
+Then merge the reports and remove duplicates. For each finding note: what happened (in the user's words, with the exact text from the screen), who suffered it, in which task, the severity (**blocks**, **confuses** or **annoys**) and the kind (confusing text, a missing step or piece of data, a control that does not do what it seems to, cannot be found, noise that should go).
 
-Separa la señal del ruido. Lo que traba a varias personas es real. Lo que bloquea aunque sea a una, también. Una
-duda menor de una sola persona puede ser ruido: anótala, pero no la persigas.
+Separate signal from noise. What trips several people is real. What blocks even one person is real too. A minor doubt from a single person may be noise: note it, but do not chase it.
 
-## Paso 5: corregir (salvo `--solo-reporte`)
+## Step 5: fix (unless `--report-only`)
 
-- Primero quita, reordena o renombra; después, si hace falta, agrega. Si una pantalla necesita un texto de ayuda para
-  entenderse, el problema es el diseño.
-- Respeta las reglas del repo: compatibilidad con lo legacy, sin cambios de backend si no son necesarios (los que sí,
-  se proponen aparte), textos en todos los idiomas del proyecto y pruebas.
-- Actualiza las pruebas que cambien y corre los chequeos del repo (tests, lint, tipos).
-- Commit, push y PR siguen el flujo de la conversación y del repo. Esta skill no los hace por su cuenta.
-- En `leve`, corrige solo lo evidente y deja el resto en el reporte.
+- First remove, reorder or rename; only then, if needed, add. If a screen needs help text to be understood, the problem is the design.
+- Respect the repository's rules: compatibility with legacy behaviour, no backend changes unless necessary (those are proposed separately), text in every language the project supports, and tests.
+- Update the tests that change and run the repository's checks (tests, lint, types).
+- Commit, push and PR follow the flow of the conversation and the repository. This skill does not do them on its own.
+- On `light`, fix only the obvious and leave the rest in the report.
 
-## Paso 6: rondas siguientes
+## Step 6: next rounds
 
-Vuelve a probar con las mismas personas y tareas, con probadores nuevos y el estado en cero, sobre la versión
-corregida. Compara: qué dudas desaparecieron, cuáles quedan y si apareció alguna nueva. Para antes del máximo de
-rondas si ya no quedan hallazgos que bloqueen o confundan.
+Test again with the same personas and tasks, with new testers and the state reset, on the corrected version. Compare: which doubts disappeared, which remain, and whether a new one appeared. Stop before the maximum number of rounds if no finding that blocks or confuses is left.
 
-## Reporte final
+## Final report
 
-Entrégalo con esta forma:
+Hand it in with this shape:
 
 ```
-# Dummy user · {pantalla} · nivel {nivel}
-Dónde: {arnés / servidor demo / URL} · Probadores: {n} ({personas y modelo de cada una}) · Rondas: {n}
+# Dummy user · {screen} · level {level}
+Where: {harness / demo server / URL} · Testers: {n} ({personas and each one's model}) · Rounds: {n}
 
-## Por ronda
-| Ronda | Tareas logradas (comprobadas) | Dijeron que sí y no quedó | Dudas | Bloqueos |
+## Per round
+| Round | Tasks done (checked) | Said yes and it was not saved | Doubts | Blockers |
 
-## Hallazgos
-| # | Qué pasó (en palabras del usuario) | Quién | Gravedad | ¿Corregido? | Cómo |
+## Findings
+| # | What happened (in the user's words) | Who | Severity | Fixed? | How |
 
-## Sin corregir
-- {hallazgo}: {por qué: necesita backend / es una decisión de producto / no reproducido / ruido}
+## Not fixed
+- {finding}: {why: needs backend / a product decision / not reproduced / noise}
 
-## Lo que funcionó (no tocar)
+## What worked (do not touch)
 
-## Límites de la prueba
-- {lo que no se probó, fallas de herramienta, lo que no se pudo comprobar}
+## Limits of the test
+- {what was not tested, tool failures, what could not be checked}
 
-## Cambios aplicados
-- {archivos} · Pruebas del repo: {resultado}
+## Changes applied
+- {files} · Repository checks: {result}
 ```
 
-Con varias propuestas, agrega antes de «Hallazgos» una tabla de tareas por propuesta y tu recomendación.
+With several proposals, add a table of tasks per proposal and your recommendation before "Findings".

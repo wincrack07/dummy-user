@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corner Shop POS · Staff</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; color: #1f2933; background: #f4f5f7; }
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: #1f2933; color: #fff; }
+  header h1 { font-size: 15px; margin: 0; font-weight: 600; flex: 1; }
+  header .dot { font-size: 11px; color: #f5c451; }
+  header button { background: none; border: 1px solid #52606d; color: #cbd2d9; padding: 4px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; }
+  main { max-width: 980px; margin: 20px auto; padding: 0 20px; }
+  .bar { display: flex; align-items: center; margin-bottom: 12px; }
+  .bar h2 { font-size: 18px; margin: 0; flex: 1; }
+  .btn { background: #2f6fed; color: #fff; border: 0; border-radius: 4px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  .btn.ghost { background: #fff; color: #1f2933; border: 1px solid #cbd2d9; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e4e7eb; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #e4e7eb; white-space: nowrap; }
+  th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #7b8794; }
+  .tag { font: 11px ui-monospace, monospace; background: #e4e7eb; padding: 2px 6px; border-radius: 3px; }
+  .st-1 { color: #1a7f4b; } .st-0 { color: #9aa5b1; }
+  .ico { background: none; border: 0; cursor: pointer; font-size: 15px; padding: 2px 5px; color: #52606d; }
+  .panel { background: #fff; border: 1px solid #e4e7eb; padding: 16px; margin-top: 16px; }
+  .panel h3 { margin: 0 0 12px; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label { display: block; font-size: 12px; color: #52606d; margin-bottom: 3px; }
+  input[type=text], select { width: 100%; padding: 6px 8px; border: 1px solid #cbd2d9; border-radius: 4px; font: inherit; }
+  .scopes label { display: inline-flex; gap: 5px; margin-right: 14px; font: 12px ui-monospace, monospace; color: #1f2933; }
+  .actions { margin-top: 14px; display: flex; gap: 8px; justify-content: flex-end; }
+  .err { color: #c0392b; font: 12px ui-monospace, monospace; margin-top: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Corner Shop POS</h1>
+  <span class="dot" id="pending" hidden></span>
+  <button id="sync" type="button">Sync</button>
+</header>
+<main>
+  <div class="bar">
+    <h2>Staff</h2>
+    <button class="btn" id="new" type="button">+ New</button>
+  </div>
+  <table>
+    <thead><tr><th>Name</th><th>Role</th><th>Scope</th><th>PIN</th><th>St.</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="panel" id="panel" hidden>
+    <h3 id="panel-title">New record</h3>
+    <div class="grid">
+      <div><label for="f-name">Full name</label><input type="text" id="f-name" name="Full name"></div>
+      <div><label for="f-role">Role</label>
+        <select id="f-role" name="Role">
+          <option value="OPR-L1">OPR-L1</option>
+          <option value="SUP-L2">SUP-L2</option>
+          <option value="MGR">MGR</option>
+          <option value="ADMIN">ADMIN</option>
+        </select></div>
+      <div><label for="f-pin">PIN</label><input type="text" id="f-pin" name="PIN" maxlength="6"></div>
+      <div class="scopes"><label>Scope</label>
+        <label><input type="checkbox" value="sales.create" name="sales.create">sales.create</label>
+        <label><input type="checkbox" value="sales.void" name="sales.void">sales.void</label>
+        <label><input type="checkbox" value="cash.drawer" name="cash.drawer">cash.drawer</label>
+        <label><input type="checkbox" value="reports.view" name="reports.view">reports.view</label>
+      </div>
+    </div>
+    <div class="err" id="err" hidden></div>
+    <div class="actions">
+      <button class="btn ghost" id="cancel" type="button">Cancel</button>
+      <button class="btn" id="submit" type="button">Submit</button>
+    </div>
+  </div>
+</main>
+
+<script>
+  const INITIAL_DATA = {
+    staff: [
+      { id: 1, name: 'Priya Natarajan', role: 'SUP-L2', scopes: ['sales.create', 'sales.void', 'cash.drawer'], pin: '4410', active: true },
+      { id: 2, name: 'Luis Ortega', role: 'OPR-L1', scopes: ['sales.create'], pin: '1234', active: true },
+      { id: 3, name: 'Marcus Bell', role: 'OPR-L1', scopes: ['sales.create', 'cash.drawer'], pin: '7702', active: true },
+      { id: 4, name: 'Guadalupe Hernández-Whitfield', role: 'MGR', scopes: ['sales.create', 'sales.void', 'cash.drawer', 'reports.view'], pin: '9031', active: true },
+    ],
+  };
+  const fail = (status, body) => ({ __status: status, body });
+  const ROUTES = {
+    'GET /api/staff': (state) => state.staff,
+    'POST /api/staff/validate': (state, body) => {
+      if (!/^\d{4}$/.test(body.pin || '')) return fail(422, { error: 'ERR_PIN_FORMAT' });
+      if (state.staff.some((s) => s.pin === body.pin && s.id !== body.id)) return fail(409, { error: 'ERR_PIN_CONFLICT' });
+      return { ok: true };
+    },
+    'POST /api/staff/sync': (state, body) => {
+      for (const change of body.changes) {
+        if (change.op === 'create') state.staff.push({ ...change.record, id: Math.max(0, ...state.staff.map((s) => s.id)) + 1 });
+        if (change.op === 'update') Object.assign(state.staff.find((s) => s.id === change.record.id), change.record);
+        if (change.op === 'delete') state.staff = state.staff.filter((s) => s.id !== change.id);
+      }
+      return { synced: body.changes.length };
+    },
+  };
+
+  (() => {
+    const who = new URLSearchParams(location.search).get('tester') || '0';
+    const state = structuredClone(INITIAL_DATA);
+    const entries = [];
+    const log = (entry) => {
+      const full = { time: new Date().toISOString(), ...entry };
+      entries.push(full);
+      try { navigator.sendBeacon('/__log?tester=' + encodeURIComponent(who), JSON.stringify(full)); } catch {}
+    };
+    window.fetch = async (url, options = {}) => {
+      const method = (options.method || 'GET').toUpperCase();
+      const path = new URL(url, location.href).pathname;
+      const body = typeof options.body === 'string' ? JSON.parse(options.body || 'null') : null;
+      const respond = ROUTES[method + ' ' + path];
+      if (!respond) {
+        log({ type: 'api', method, path, body, simulated: false });
+        return new Response(JSON.stringify({ error: 'route not simulated' }), { status: 404 });
+      }
+      const result = respond(state, body);
+      const status = result && result.__status ? result.__status : 200;
+      log({ type: 'api', method, path, body, status, simulated: true });
+      return new Response(JSON.stringify(result && result.__status ? result.body : result), {
+        status, headers: { 'Content-Type': 'application/json' },
+      });
+    };
+    const describe = (el) => (el.innerText || el.getAttribute('aria-label') || el.name || el.id || '').trim().slice(0, 60);
+    addEventListener('click', (event) => {
+      const el = event.target.closest('button, a, input, select, summary, [role]') || event.target;
+      log({ type: 'click', on: el.tagName.toLowerCase(), text: describe(el) });
+    }, true);
+    addEventListener('change', (event) => {
+      const el = event.target;
+      log({ type: 'change', field: describe(el), value: el.type === 'checkbox' ? el.checked : String(el.value).slice(0, 80) });
+    }, true);
+    window.__test = { who, state, entries };
+    log({ type: 'start' });
+  })();
+</script>
+
+<script>
+  // The screen itself: a first draft, the way they usually come out.
+  let staff = [];
+  let pending = [];
+  let editing = null;
+  const $ = (id) => document.getElementById(id);
+
+  function render() {
+    $('rows').innerHTML = staff.map((s) => `
+      <tr>
+        <td>${s.name}</td>
+        <td><span class="tag">${s.role}</span></td>
+        <td>${s.scopes.length}</td>
+        <td>${s.pin ? '••••' : '—'}</td>
+        <td class="st-${s.active ? 1 : 0}">${s.active ? 'A' : 'S'}</td>
+        <td>
+          <button class="ico" data-edit="${s.id}" title="Edit">✎</button>
+          <button class="ico" data-toggle="${s.id}" title="Toggle">⏻</button>
+          <button class="ico" data-del="${s.id}" title="Delete">🗑</button>
+        </td>
+      </tr>`).join('');
+    $('pending').hidden = pending.length === 0;
+    $('pending').textContent = '● ' + pending.length;
+  }
+
+  function openPanel(record) {
+    editing = record || null;
+    $('panel-title').textContent = record ? 'Edit record #' + record.id : 'New record';
+    $('f-name').value = record ? record.name : '';
+    $('f-role').value = record ? record.role : 'OPR-L1';
+    $('f-pin').value = record ? record.pin : '';
+    document.querySelectorAll('.scopes input').forEach((box) => { box.checked = record ? record.scopes.includes(box.value) : false; });
+    $('err').hidden = true;
+    $('panel').hidden = false;
+  }
+
+  $('new').onclick = () => openPanel(null);
+  $('cancel').onclick = () => { $('panel').hidden = true; };
+
+  $('submit').onclick = async () => {
+    const record = {
+      id: editing ? editing.id : undefined,
+      name: $('f-name').value.trim(),
+      role: $('f-role').value,
+      pin: $('f-pin').value.trim(),
+      scopes: [...document.querySelectorAll('.scopes input:checked')].map((box) => box.value),
+      active: editing ? editing.active : true,
+    };
+    const res = await fetch('/api/staff/validate', { method: 'POST', body: JSON.stringify({ id: record.id, pin: record.pin }) });
+    if (!res.ok) {
+      const data = await res.json();
+      $('err').textContent = data.error + ' (' + res.status + ')';
+      $('err').hidden = false;
+      return;
+    }
+    if (editing && typeof editing.id === 'number') {
+      Object.assign(staff.find((s) => s.id === editing.id), record);
+      pending.push({ op: 'update', record });
+    } else if (editing) {
+      // Not synced yet: change the record that is still waiting to be created.
+      Object.assign(staff.find((s) => s.id === editing.id), { ...record, id: editing.id });
+      pending.find((change) => change.tmp === editing.id).record = { ...record, id: undefined };
+    } else {
+      const tmp = 'new-' + Date.now();
+      staff.push({ ...record, id: tmp });
+      pending.push({ op: 'create', tmp, record });
+    }
+    $('panel').hidden = true;
+    render();
+  };
+
+  $('rows').onclick = (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    if (button.dataset.edit) openPanel(staff.find((s) => String(s.id) === button.dataset.edit));
+    if (button.dataset.toggle) {
+      const record = staff.find((s) => String(s.id) === button.dataset.toggle);
+      record.active = !record.active;
+      if (typeof record.id === 'number') pending.push({ op: 'update', record: { id: record.id, active: record.active } });
+      else pending.find((change) => change.tmp === record.id).record.active = record.active;
+      render();
+    }
+    if (button.dataset.del) {
+      const record = staff.find((s) => String(s.id) === button.dataset.del);
+      staff = staff.filter((s) => s !== record);
+      if (typeof record.id === 'number') pending.push({ op: 'delete', id: record.id });
+      else pending = pending.filter((change) => change.tmp !== record.id);
+      render();
+    }
+  };
+
+  $('sync').onclick = async () => {
+    if (!pending.length) return;
+    await fetch('/api/staff/sync', { method: 'POST', body: JSON.stringify({ changes: pending }) });
+    pending = [];
+    staff = structuredClone(await (await fetch('/api/staff')).json());
+    render();
+  };
+
+  fetch('/api/staff').then((res) => res.json()).then((data) => { staff = structuredClone(data); render(); });
+</script>
+</body>
+</html>
