@@ -33,6 +33,7 @@ Después, en [Claude Code](https://claude.com/claude-code), Codex o un hilo de [
 |   |   |
 |---|---|
 | **Lanza usuarios novatos** | Un subagente por persona, con el modelo más simple disponible. Usan la pantalla sin ver el código, el diff ni la documentación. |
+| **Pregunta quiénes son tus usuarios** | Tres preguntas cortas antes de empezar: quién usa la pantalla, qué tanto usa computadoras y dónde la usa. Te ofrece lo que supone a partir del repo, así que basta con un «sí». Con eso arma las personas a la medida. |
 | **Mezcla proveedores** | En T3 Code te pregunta cuáles de tus cuentas y modelos usar, y reparte las personas entre ellos (Claude, Codex, Gemini). Modelos distintos se traban en lugares distintos, igual que personas distintas. |
 | **Les da metas, no botones** | Las tareas se escriben como «dale acceso a tu cajero nuevo». Si les dices dónde hacer clic, ya no pruebas si lo encuentran. |
 | **Prueba sin tocar a nadie** | Arma una página con el HTML, CSS y JS reales y la API simulada. Guardar no escribe en ningún lado, y cada probador empieza de cero. |
@@ -109,7 +110,7 @@ flowchart TB
 /dummy-user med https://staging.ejemplo.com/usuarios --solo-reporte
 ```
 
-En Codex se invoca con `$dummy-user`. Ajustes que mandan sobre el nivel: `--personas 1,4`, `--rondas 2`, `--movil`, `--solo-reporte` (o sus formas en inglés: `--rounds`, `--mobile`, `--report-only`).
+En Codex se invoca con `$dummy-user`. Ajustes que mandan sobre el nivel: `--personas 1,4`, `--rondas 2`, `--movil`, `--solo-reporte`, `--sin-preguntas` (o sus formas en inglés: `--rounds`, `--mobile`, `--report-only`, `--no-questions`).
 
 ## ✦ Las personas
 
@@ -122,7 +123,7 @@ En Codex se invoca con `$dummy-user`. Ajustes que mandan sobre el nivel: `--pers
 | 5 | **Viene de otro sistema** | Espera las palabras de su Excel o de su programa anterior. | Nombres que no coinciden con los del oficio. |
 | 6 | **Solo teclado** (opcional) | Navega con Tab y Enter. | Lo que no se alcanza o no tiene nombre. |
 
-Los oficios son de un punto de venta. Para otro rubro, la skill conserva el carácter de cada persona y le cambia el oficio por el de quien de verdad usará tu pantalla.
+Los oficios son de un punto de venta y están de ejemplo. La skill pregunta quién usa de verdad tu pantalla, conserva el carácter de cada persona y le da el oficio, las palabras y el dispositivo reales. Puede agregar una persona que la lista no tiene, como alguien que lee en un segundo idioma. Con `--sin-preguntas` se las salta y trabaja a partir del repo.
 
 ## ✦ Dónde prueban
 

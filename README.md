@@ -33,6 +33,7 @@ Then, in [Claude Code](https://claude.com/claude-code), Codex, or a [T3 Code](ht
 |   |   |
 |---|---|
 | **Launches first-time users** | One subagent per persona, on the simplest model available. They use the screen without seeing the code, the diff or the docs. |
+| **Asks who your users are** | Three short questions before it starts: who uses the screen, how used to computers they are, and where they use it. It offers its own guess from your repo, so a "yes" is enough. Then it shapes the personas to match. |
 | **Mixes providers** | In T3 Code it asks which of your accounts and models to use, then spreads the personas across them (Claude, Codex, Gemini). Different models get stuck in different places, just as different people do. |
 | **Gives them goals, not buttons** | Tasks read like "let your new cashier take payments". Tell them where to click and you are no longer testing whether they can find it. |
 | **Tests without touching anyone** | It builds a page with the real HTML, CSS and JS and a simulated API. Saving writes nowhere, and every tester starts from zero. |
@@ -109,7 +110,7 @@ flowchart TB
 /dummy-user med https://staging.example.com/users --report-only
 ```
 
-In Codex it is `$dummy-user`. Settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`, `--report-only`.
+In Codex it is `$dummy-user`. Settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`, `--report-only`, `--no-questions`.
 
 ## ✦ The personas
 
@@ -122,7 +123,7 @@ In Codex it is `$dummy-user`. Settings that override the level: `--personas 1,4`
 | 5 | **Comes from another system** | Expects the words of their Excel or old program. | Names that do not match the trade's. |
 | 6 | **Keyboard only** (optional) | Moves with Tab and Enter. | What cannot be reached or has no name. |
 
-The jobs come from a point of sale. For another field, the skill keeps each persona's character and swaps the job for that of whoever will really use your screen.
+The jobs come from a point of sale and are placeholders. The skill asks who really uses your screen, keeps each persona's character, and gives it the real job, vocabulary and device. It can add a persona the list lacks, such as someone reading in a second language. Pass `--no-questions` to skip the questions and let it work from the repo.
 
 ## ✦ Where they test
 

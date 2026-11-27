@@ -21,7 +21,9 @@ Talk to the user in their language. Write the tasks, the tester brief and the te
 - **level**: `light`, `med` (default) or `high`. `leve` means `light`.
 - **target**: if none is given, it is what the conversation is working on, or the current branch's diff against its base. It can also be a screen or flow of the project ("adding a user"), a URL, or several proposals for the same screen (see "With several proposals").
 - **--report-only**: report without touching the code.
-- Optional settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`. The Spanish forms `--solo-reporte`, `--rondas` and `--movil` mean the same.
+- Optional settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`.
+- **--no-questions**: do not ask who the users are; work it out from the repository.
+- The Spanish forms `--solo-reporte`, `--rondas`, `--movil` and `--sin-preguntas` mean the same.
 
 ## Levels
 
@@ -47,14 +49,36 @@ Each tester is a different person. Their voice and their limits are what make th
 5. **Comes from another system**: a manager who used Excel or another program. Expects their own words ("profile", "shift", "cashier") and compares everything with what they know.
 6. **Keyboard only** (optional on high): moves with Tab and Enter. Reports what cannot be reached or has no name.
 
-The jobs in the list come from a point of sale. For a product in another field, keep each persona's character (rushed, literal, wary, tired eyes, comes from another system) and swap the job and the vocabulary for those of whoever will really use the screen: a clinic receptionist, a teacher, an accountant. Take it from the repository, or ask if it is unclear.
+The jobs in the list come from a point of sale. They are placeholders: who these people are in real life comes from the user.
+
+## Ask who uses the screen
+
+Before writing the tasks, ask once, in a single message:
+
+1. **Who uses this screen?** Their job, in the user's words: cashier, clinic receptionist, teacher.
+2. **How used to computers are they?** This is the first system they ever use, they use apps every day, or they are experts in another program.
+3. **Where and how do they use it?** At a desk, on a phone, on a tablet at a counter; calmly, or with customers waiting.
+
+How to ask:
+
+- Offer your best guess for each answer, taken from the repository (its README, the screen's own text, the sample data), so the user can say "yes" or correct one word. If the session has a tool for asking questions with options, use it.
+- Ask together with anything else you need before launching, such as which accounts and models to use, so you interrupt only once.
+- Skip the questions when the user already described their users, or passed `--personas` or `--no-questions`. On `light`, ask only if the repository says nothing about who the users are. When you skip, work from the repository and say in the report what you assumed.
+
+Then build the personas from the answers:
+
+- **Keep the characters of the list,** because each one uncovers a different kind of problem (rushed, literal, wary, tired eyes, comes from another system). Give each the real job, vocabulary, device and skill level.
+- **Swap a character that cannot exist** for this product. If nobody will ever use it on a phone, put another character in that tester's place and say so in the report, instead of testing a case that will never happen.
+- **Add a persona the list lacks** if the user describes one: someone who reads the screen in a second language, someone who uses a screen reader, a customer instead of staff.
+- **Say where each persona came from** in the report: the user's answers, the repository, or your assumption.
 
 ## Step 1: understand what is being tested
 
 1. Read the repository's instructions (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`). Their safety rules (test account, no deploys, no deleting data, no sending anything) override this skill.
 2. Find the target: the conversation, `git diff` against the base branch, the named screen, or the URL. Note which flows it touches.
-3. Write the tasks as **business goals**, in the persona's words: "your new cashier starts tomorrow, let them take payments". Never name buttons, sections or technical terms: if you hand those over, you are no longer testing whether they can be found.
-4. For yourself, not for the tester, note **how each task is checked**: what must end up saved, or what must be visible at the end. Ask for results that show: "change the colour to green" on a red screen can be checked; swapping one red for a nearly identical one cannot.
+3. Ask who uses the screen (see "Ask who uses the screen"), unless you may skip it, and build the personas.
+4. Write the tasks as **business goals**, in the persona's words: "your new cashier starts tomorrow, let them take payments". Never name buttons, sections or technical terms: if you hand those over, you are no longer testing whether they can be found.
+5. For yourself, not for the tester, note **how each task is checked**: what must end up saved, or what must be visible at the end. Ask for results that show: "change the colour to green" on a red screen can be checked; swapping one red for a nearly identical one cannot.
 
 ## Step 2: prepare where they test
 
@@ -175,6 +199,7 @@ Hand it in with this shape:
 ```
 # Dummy user · {screen} · level {level}
 Where: {harness / demo server / URL} · Testers: {n} ({personas and each one's model}) · Rounds: {n}
+Who the personas are: {job, skill level and device} · From: {the user's answers / the repository / assumed}
 
 ## Per round
 | Round | Tasks done (checked) | Said yes and it was not saved | Doubts | Blockers |

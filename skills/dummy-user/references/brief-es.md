@@ -17,8 +17,25 @@ este en vez de traducir el otro sobre la marcha.
    «turno», «cajero») y compara todo con lo que conoce.
 6. **Solo teclado** (opcional en high): navega con Tab y Enter. Reporta lo que no alcanza o lo que no tiene nombre.
 
-Los oficios son de un punto de venta. Para otro rubro, conserva el carácter de cada persona y cámbiale el oficio y
-las palabras por los de quien de verdad usará la pantalla.
+Los oficios son de un punto de venta y están de ejemplo: quiénes son estas personas en la vida real lo dice el
+usuario.
+
+## Preguntas para armar las personas
+
+Antes de escribir las tareas, pregunta una sola vez, en un solo mensaje, y ofrece para cada una lo que supones a
+partir del repo, para que baste con un «sí» o con corregir una palabra:
+
+1. **¿Quién usa esta pantalla?** Su oficio, en palabras del usuario: cajera, recepcionista de clínica, profesor.
+2. **¿Qué tanto usa computadoras?** Es el primer sistema que usa, usa apps todos los días, o es experta en otro
+   programa.
+3. **¿Dónde y cómo la usa?** En un escritorio, en el celular, en una tablet en el mostrador; con calma o con
+   clientes esperando.
+
+No preguntes si el usuario ya describió a sus usuarios, o si pasó `--personas` o `--sin-preguntas`. En `leve`,
+pregunta solo si el repo no dice nada de quién usa la pantalla. Con las respuestas, conserva el carácter de cada
+persona (apurada, literal, desconfiada, vista cansada, viene de otro sistema) y dale el oficio, las palabras, el
+dispositivo y el nivel reales. En el reporte, di de dónde salió cada persona: de las respuestas, del repo o de una
+suposición tuya.
 
 ## Brief del probador (cópialo y llena las llaves)
 
@@ -75,6 +92,7 @@ Entrega este reporte, en español y sin palabras técnicas:
 ```
 # Dummy user · {pantalla} · nivel {nivel}
 Dónde: {arnés / servidor demo / URL} · Probadores: {n} ({personas y modelo de cada una}) · Rondas: {n}
+Quiénes son las personas: {oficio, nivel y dispositivo} · De dónde salió: {respuestas del usuario / repo / supuesto}
 
 ## Por ronda
 | Ronda | Tareas logradas (comprobadas) | Dijeron que sí y no quedó | Dudas | Bloqueos |
