@@ -1,7 +1,7 @@
 ---
 name: dummy-user
-description: Usability test with subagents that act as first-time users (the "dummy user", «usuario tonto» or «usuario novato») on a screen or flow of the current project, a recent change, several design proposals, or a URL. Launches testers on the simplest model with different personas, in rounds; checks what they report, tells you what they would not understand and what they would ask, and applies the fixes. Levels light, med (default) and high. Use when asked to test something "as a user", "like someone who doesn't know", "have an agent try it", «pruébalo como alguien que no sabe», «pásale el dummy user», for a usability test, to see whether a screen or proposal is understandable, to compare proposals with users, or to validate a flow in a dashboard, admin panel or web app, even if they never say "skill" or "usability". Not for unit tests, e2e regression tests or code review.
-argument-hint: "[light|med|high] [screen, route or URL] [--report-only]"
+description: Usability test with subagents that act as first-time users (the "dummy user", «usuario tonto» or «usuario novato») on a screen or flow of the current project, a recent change, several design proposals, or a URL. Launches testers on the simplest model with different personas, in rounds; checks what they report, tells you what they would not understand and what they would ask, and applies the fixes. Levels light, med (default) and high. Use when asked to test something "as a user", "like someone who doesn't know", "have an agent try it", «pruébalo como alguien que no sabe», «pásale el dummy user», for a usability test, to see whether a screen or proposal is understandable, to compare proposals, or the original version of a screen with the new one («compara cómo estaba con cómo va quedando»), or to validate a flow in a dashboard, admin panel or web app, even if they never say "skill" or "usability". Not for unit tests, e2e regression tests or code review.
+argument-hint: "[compare] [light|med|high] [screen, route or URL] [--before commit|URL] [--report-only]"
 ---
 
 # Dummy user: test with first-time users
@@ -16,14 +16,15 @@ Talk to the user in their language. Write the tasks, the tester brief and the te
 
 ## Usage
 
-`/dummy-user [level] [target] [--report-only]` (in Codex, `$dummy-user`), or in plain language ("give it a light test", "run a high test on Settings → Users").
+`/dummy-user [compare] [level] [target] [--report-only]` (in Codex, `$dummy-user`), or in plain language ("give it a light test", "run a high test on Settings → Users").
 
 - **level**: `light`, `med` (default) or `high`. `leve` means `light`.
 - **target**: if none is given, it is what the conversation is working on, or the current branch's diff against its base. It can also be a screen or flow of the project ("adding a user"), a URL, or several proposals for the same screen (see "With several proposals").
+- **compare** (`comparar`): the original screen against the new one. Each persona tests both versions, with a different tester on each, and the report puts them side by side. The original is the base branch's, or what `--before <commit, branch or URL>` names. The new one is the working tree, or `--after <URL>`. See "The original against the new version".
 - **--report-only**: report without touching the code.
 - Optional settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`.
 - **--no-questions**: do not ask who the users are; work it out from the repository.
-- The Spanish forms `--solo-reporte`, `--rondas`, `--movil` and `--sin-preguntas` mean the same.
+- The Spanish forms `--solo-reporte`, `--rondas`, `--movil`, `--sin-preguntas`, `--antes` and `--despues` mean the same.
 
 ## Levels
 
@@ -37,6 +38,8 @@ Talk to the user in their language. Write the tasks, the tester brief and the te
 | Tester runs | 1 | up to 6 | up to 13 |
 
 A tester walking through a screen with a browser can take more than 10 minutes and spend hundreds of thousands of tokens, even on the cheapest model. That is why the brief caps the attempts per task, and why on `high` you say in one line how many testers and rounds you are about to launch before you start.
+
+With `compare`, the first round launches each persona once per version, so it has twice the testers. Later rounds test only the new version: 2 tester runs on `light`, up to 9 on `med` and up to 19 on `high`.
 
 ## The personas
 
@@ -168,6 +171,15 @@ When the target is two or more versions of the same screen, each tester sees **o
 - Use the same tasks in all of them, so they can be compared.
 - In the final report, compare task by task: where it was finished, where there were fewer doubts, and which words failed in each. Recommend one, or say what to take from each.
 
+### The original against the new version
+
+With `compare`, read [references/compare.md](references/compare.md) before Step 1. In short:
+
+- The new version is the working tree as it is now. The original is the base branch's, or what `--before` names. Take it out with `git show` or `git worktree`, never by stashing or switching branches in the user's checkout.
+- Both sides get the same place, data, tasks and width, and each persona runs on the same model on both.
+- Each persona is launched once per version. Each tester sees one version under a neutral name and does not know there is another.
+- Regressions, anything worse in the new version, go first. Fix only the new version, and test only it in later rounds.
+
 ## Step 4: check and consolidate
 
 A simple model sometimes says it finished when it did not, or fails because of the tool and not the screen. Before believing it:
@@ -190,7 +202,7 @@ Separate signal from noise. What trips several people is real. What blocks even 
 
 ## Step 6: next rounds
 
-Test again with the same personas and tasks, with new testers and the state reset, on the corrected version. Compare: which doubts disappeared, which remain, and whether a new one appeared. Stop before the maximum number of rounds if no finding that blocks or confuses is left.
+Test again with the same personas and tasks, with new testers and the state reset, on the corrected version. With `compare`, only the new version is tested again. Compare: which doubts disappeared, which remain, and whether a new one appeared. Stop before the maximum number of rounds if no finding that blocks or confuses is left.
 
 ## Final report
 
@@ -219,4 +231,4 @@ Who the personas are: {job, skill level and device} · From: {the user's answers
 - {files} · Repository checks: {result}
 ```
 
-With several proposals, add a table of tasks per proposal and your recommendation before "Findings".
+With several proposals, add a table of tasks per proposal and your recommendation before "Findings". With `compare`, use the report in [references/compare.md](references/compare.md) instead.

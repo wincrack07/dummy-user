@@ -2,7 +2,9 @@
 """Serve a dummy-user test harness and record what each tester really did.
 
 Serves the files in a folder on 127.0.0.1 and accepts POST /__log?tester=<id>,
-appending each JSON body as one line to <log-dir>/tester-<id>.jsonl.
+appending each JSON body as one line to <log-dir>/tester-<id>.jsonl. It does not
+list folders or serve the logs, so a tester cannot find other pages or read what
+other testers did.
 
     python3 harness_server.py <folder> [--port 8765] [--log-dir <folder>/logs]
 
@@ -22,6 +24,17 @@ MAX_BODY = 64 * 1024
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     log_dir = None
+
+    def list_directory(self, path):
+        self.send_error(404, "Not found")
+        return None
+
+    def send_head(self):
+        path = pathlib.Path(self.translate_path(self.path)).resolve()
+        if path == self.log_dir or self.log_dir in path.parents:
+            self.send_error(404, "Not found")
+            return None
+        return super().send_head()
 
     def end_headers(self):
         # A corrected page must show up in the next round without a stale copy.

@@ -40,6 +40,7 @@ Después, en [Claude Code](https://claude.com/claude-code), Codex o un hilo de [
 | **Comprueba antes de creer** | Compara lo que cada probador dijo con lo que de verdad hizo. Aparta las fallas de la herramienta y reproduce cada bloqueo antes de corregir. |
 | **Corrige y vuelve a probar** | Aplica los cambios y repite con probadores nuevos, para ver qué dudas desaparecieron y cuáles quedan. |
 | **Compara propuestas** | Con varias versiones de una pantalla, cada probador ve una sola y el reporte las compara tarea por tarea. |
+| **Compara con la original** | Con `comparar`, las mismas personas usan la pantalla como estaba y como la estás haciendo ahora, y el reporte dice, tarea por tarea, si la nueva es mejor y qué empeoró. |
 | **Respeta tu repo** | Lee `AGENTS.md` y `CLAUDE.md`. No despliega, no borra datos, no dispara envíos y no hace commits por su cuenta. |
 
 ## ✦ Una prueba real
@@ -112,6 +113,22 @@ flowchart TB
 
 En Codex se invoca con `$dummy-user`. Ajustes que mandan sobre el nivel: `--personas 1,4`, `--rondas 2`, `--movil`, `--solo-reporte`, `--sin-preguntas` (o sus formas en inglés: `--rounds`, `--mobile`, `--report-only`, `--no-questions`).
 
+## ✦ Comparar con la original
+
+```text
+/dummy-user comparar                      la pantalla de la rama base contra tu árbol de trabajo
+/dummy-user comparar leve --antes v2.3
+/dummy-user comparar --antes https://app.ejemplo.com/usuarios --solo-reporte
+```
+
+- **Original y nueva.** La nueva es tu árbol de trabajo tal como está, con los cambios sin commit. La original es la de la rama base, o el commit, la rama o la URL que pases con `--antes`. Se saca con `git show` o con un worktree aparte, así que tu trabajo a medias nunca se guarda en un stash ni se cambia de rama.
+- **Mismas condiciones.** Las dos versiones tienen los mismos datos, tareas y ancho, y cada persona corre en el mismo modelo en las dos, para que la diferencia venga de la pantalla.
+- **Probadores a ciegas.** Cada persona prueba las dos versiones, con un probador distinto en cada una. Las versiones llevan nombres neutros, así que ningún probador sabe cuál es la vieja, ni que existe otra.
+- **Primero los retrocesos.** El reporte da un veredicto por tarea (mejor, igual, peor) y pone primero lo que empeoró: una tarea que ya no se logra, una palabra que dejó de entenderse, más clics para lo mismo.
+- **Se corrige la nueva.** La original es la medida y no se toca. Las rondas siguientes prueban solo la nueva, contra los resultados de la primera ronda de la original.
+
+La primera ronda lanza el doble de probadores, uno por persona y versión. El detalle está en [`references/compare.md`](skills/dummy-user/references/compare.md).
+
 ## ✦ Las personas
 
 | # | Persona | Cómo se comporta | Qué destapa |
@@ -172,6 +189,7 @@ En T3 Code no se instala aparte: la usa el agente de cada hilo, así que basta c
 > - *«Pásale el dummy user a esta pantalla.»*
 > - *«Pruébalo como alguien que no sabe.»*
 > - *«Compara estas dos propuestas con usuarios novatos.»*
+> - *«Compara cómo estaba esta pantalla con cómo va quedando.»*
 
 La skill está escrita en inglés y trabaja en el idioma de tu pantalla: con una interfaz en español, los probadores, las tareas y el reporte van en español. El brief en español ya viene incluido.
 
@@ -206,6 +224,7 @@ skills/dummy-user/
 └── references/
     ├── harness.md              la página de prueba: API simulada y bitácora
     ├── environments.md         cómo lanzar probadores en Claude Code, Codex y T3 Code
+    ├── compare.md              comparar: la pantalla original contra la nueva
     └── brief-es.md             el brief y las personas en español
 examples/staff-screen/          la prueba real de arriba: antes, después y reporte
 ```

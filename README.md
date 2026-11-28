@@ -40,6 +40,7 @@ Then, in [Claude Code](https://claude.com/claude-code), Codex, or a [T3 Code](ht
 | **Checks before it believes** | It compares what each tester said with what they really did, sets aside tool failures, and reproduces every blocker before fixing it. |
 | **Fixes and tests again** | It applies the changes and repeats with new testers, to see which doubts are gone and which remain. |
 | **Compares proposals** | With several versions of a screen, each tester sees only one, and the report compares them task by task. |
+| **Compares with the original** | With `compare`, the same personas use the screen as it was and as you are making it now, and the report says, task by task, whether the new one is better and what got worse. |
 | **Respects your repo** | It reads `AGENTS.md` and `CLAUDE.md`. It does not deploy, delete data, send anything, or commit on its own. |
 
 ## ✦ A real run
@@ -112,6 +113,22 @@ flowchart TB
 
 In Codex it is `$dummy-user`. Settings that override the level: `--personas 1,4`, `--rounds 2`, `--mobile`, `--report-only`, `--no-questions`.
 
+## ✦ Compare with the original
+
+```text
+/dummy-user compare                       the base branch's screen against your working tree
+/dummy-user compare light --before v2.3
+/dummy-user compare --before https://app.example.com/users --report-only
+```
+
+- **Original and new.** The new version is your working tree as it is, uncommitted changes included. The original is the base branch's, or the commit, branch or URL you pass with `--before`. It is taken out with `git show` or a separate worktree, so your work in progress is never stashed or switched.
+- **Same conditions.** Both versions get the same data, tasks and width, and each persona runs on the same model on both, so a difference comes from the screen.
+- **Blind testers.** Each persona tests both versions, with a different tester on each. The versions have neutral names, so no tester knows which one is the old one, or that there is another.
+- **Regressions first.** The report gives a verdict per task (better, same, worse) and lists first what got worse: a task that no longer gets done, a word that stopped making sense, more clicks for the same thing.
+- **Fixes go to the new one.** The original is the measure and is never touched. Later rounds test only the new version, against the original's first results.
+
+The first round launches twice the testers, one per persona and version. The details are in [`references/compare.md`](skills/dummy-user/references/compare.md).
+
 ## ✦ The personas
 
 | # | Persona | How they behave | What they uncover |
@@ -172,6 +189,7 @@ T3 Code needs no separate install: the agent of each thread uses it, so it is en
 > - *"Run the dummy user on this screen."*
 > - *"Test it like someone who doesn't know."*
 > - *"Compare these two proposals with first-time users."*
+> - *"Is the new version of this screen easier than the old one?"*
 
 The skill is written in English and works in the language of your screen: for a Spanish UI, the testers, the tasks and the report are in Spanish.
 
@@ -206,6 +224,7 @@ skills/dummy-user/
 └── references/
     ├── harness.md              the test page: simulated API and action log
     ├── environments.md         how to launch testers in Claude Code, Codex and T3 Code
+    ├── compare.md              compare: the original screen against the new one
     └── brief-es.md             the brief and personas in Spanish
 examples/staff-screen/          the real run above: before, after and report
 ```

@@ -111,3 +111,40 @@ Quiénes son las personas: {oficio, nivel y dispositivo} · De dónde salió: {r
 ## Cambios aplicados
 - {archivos} · Pruebas del repo: {resultado}
 ```
+
+## Reporte de comparación en español
+
+Con `comparar`, en vez del reporte anterior. Cómo se arma la comparación está en [compare.md](compare.md).
+
+```
+# Dummy user · comparar · {pantalla} · nivel {nivel}
+Original: {commit, rama o URL} · Nueva: {árbol de trabajo en {rama}, con cambios sin commit / URL}
+Dónde: {páginas de prueba / servidores demo / URLs, solo lectura} · Probadores: {n} por versión ({personas y modelo de cada una}) · Rondas: {n}
+Quiénes son las personas: {oficio, nivel y dispositivo} · De dónde salió: {respuestas del usuario / repo / supuesto}
+
+## Veredicto
+{Una o dos frases: ¿la versión nueva es más fácil de usar que la original?, y dónde es peor.}
+
+## Tarea por tarea
+| Tarea | Original | Nueva, ronda 1 | Nueva, última ronda | Veredicto |
+| 1. {tarea} | {1 de 3 logradas · 14 clics} | {3 de 3 · 6 clics} | {…} | {mejor} |
+
+## Retrocesos
+| # | Qué pasó (en palabras del usuario) | Quién | Gravedad | ¿Corregido? | Cómo |
+
+## En las dos versiones
+- {lo que confundía en la original y sigue confundiendo en la nueva}
+
+## Lo que mejoró (no tocar)
+
+## Sin corregir
+- {hallazgo}: {por qué}
+
+## Límites de la prueba
+- {incluido lo que no fue igual en los dos lados}
+
+## Cambios aplicados
+- {archivos} · Pruebas del repo: {resultado}
+```
+
+Los veredictos por tarea son **mejor**, **igual**, **peor**, **solo en la nueva** y **solo en la original**.

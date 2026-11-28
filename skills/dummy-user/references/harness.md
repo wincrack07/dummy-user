@@ -12,7 +12,7 @@ The harness is an HTML file that renders the real screen with made-up data. It d
    python3 scripts/harness_server.py <harness folder> --port 8765
    ```
 
-   It serves the folder on `127.0.0.1` and writes each tester's actions to `<harness folder>/logs/tester-<id>.jsonl`. Opening the page as `file://` breaks some `fetch` calls and records nothing.
+   It serves the folder on `127.0.0.1` and writes each tester's actions to `<harness folder>/logs/tester-<id>.jsonl`. It does not list the folder or serve the logs, so a tester cannot find other pages or read what others did. Keep your notes outside the folder anyway. Opening the page as `file://` breaks some `fetch` calls and records nothing.
 4. **Try it yourself** with one full task before launching testers, then delete the log that left behind.
 
 ## The simulated API and the action log
