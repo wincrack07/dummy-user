@@ -38,7 +38,8 @@ T3 Code can send each tester to a different provider. Use it: it is the closest 
    - `role: "test"`, `isolation: "shared"` (the tester edits no files), `mode: "async"`.
    - `title` with the persona, and a fixed `clientRequestId` per tester and round, so a retry does not duplicate it.
 6. **Do not check status in a loop.** T3 wakes you when a tester finishes or asks something. Then read its report with `task_status`.
-7. **If the tester is on your own provider** and your native subagent tool can use the simple model, use it instead of `delegate_task`. It is also more reliable: a delegated child sometimes refuses a brief because it came from another agent and not from the user. The first line of the brief, which says the user asked for the test, is there for that. If a child still refuses, do not argue with it: launch that persona with the native tool.
+7. **If the tester is on your own provider** and your native subagent tool can use the simple model, use it instead of `delegate_task`.
+8. **If a child refuses the brief,** do not reword it or launch it somewhere else to get past the refusal. Tell the user which persona refused and why, write it under the limits of the test, and ask whether to run that persona another way.
 
 Browser in T3 Code: the `preview_*` tools. Ask in the brief that each tester open their own new tab with their address (`?tester=N`), not touch anyone else's, and close it at the end. A child on another provider may have no browser: add to the brief "if you have no tool to open and use web pages, say so at once and stop". With that tester, do the screenshot walkthrough, or move the persona to a provider whose children do have a browser and say so under the limits of the test.
 
